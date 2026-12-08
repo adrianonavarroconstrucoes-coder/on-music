@@ -1,5 +1,5 @@
 // Service worker do On Music: guarda a "casca" do app para abrir rápido e funcionar offline.
-const CACHE = 'onmusic-v7';
+const CACHE = 'onmusic-v8';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './termos.html', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
