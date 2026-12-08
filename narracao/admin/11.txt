@@ -1,0 +1,1 @@
+Os artistas publicam as próprias músicas pelo aplicativo. Na aba Músicas dos artistas você ouve cada faixa e pode ocultar ou publicar de novo, sem apagar.

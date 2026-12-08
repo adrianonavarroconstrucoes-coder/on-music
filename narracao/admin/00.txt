@@ -1,0 +1,1 @@
+Este é o painel do administrador do Ón Miúsic. Por ele a equipe do Garça Ón publica anúncios, a agenda, as enquetes e os episódios do Ónquést, e cuida de tudo o que chega dos usuários. O painel fica num link próprio, que não aparece dentro do aplicativo.

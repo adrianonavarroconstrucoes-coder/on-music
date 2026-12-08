@@ -1,0 +1,43 @@
+# Gera a narração dos vídeos tutoriais com a voz aberta Piper (pt-BR).
+# Roda quando algum texto em narracao/*/NN.txt muda, e salva os áudios em narracao/*/audio/.
+name: Narração dos tutoriais
+on:
+  push:
+    paths: ['narracao/**.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar Piper e ffmpeg
+        run: |
+          pip install piper-tts==1.2.0
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Baixar a voz pt-BR
+        run: |
+          mkdir -p voz
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium
+          curl -sSL -o voz/pt_BR-faber-medium.onnx "$base/pt_BR-faber-medium.onnx"
+          curl -sSL -o voz/pt_BR-faber-medium.onnx.json "$base/pt_BR-faber-medium.onnx.json"
+      - name: Gerar os áudios
+        run: |
+          for f in narracao/*/[0-9][0-9].txt; do
+            d=$(dirname "$f"); n=$(basename "$f" .txt); mkdir -p "$d/audio"
+            piper --model voz/pt_BR-faber-medium.onnx --length_scale 0.95 --sentence_silence 0.35 --output_file "$d/audio/$n.wav" < "$f"
+            ffmpeg -loglevel error -y -i "$d/audio/$n.wav" -ac 1 -ar 44100 -b:a 128k "$d/audio/$n.mp3"
+            rm "$d/audio/$n.wav"
+          done
+          ls -la narracao/*/audio
+      - name: Salvar no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add narracao/*/audio
+          git commit -m "Narração gerada (Piper pt-BR)" || echo "nada novo"
+          git push

@@ -1,0 +1,1 @@
+A aba Usuários do app mostra quem se cadastrou no aplicativo, com nome e celular ou e-mail. Os botões de WhatsApp e de e-mail abrem a conversa direto com a pessoa.
