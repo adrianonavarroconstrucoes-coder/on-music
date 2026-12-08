@@ -70,6 +70,13 @@ input[type=text],input[type=email],select{font-size:16px;min-height:46px;padding
 .pl{background:var(--panel);border-radius:16px;padding:6px 12px;margin-bottom:8px}
 .pl summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500}
 .empty{padding:22px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px}
+.acard{width:132px}.acard .cov{width:132px!important;height:132px!important;border-radius:20px!important;position:relative}
+.acard .ini{position:absolute;inset:auto 0 10px;text-align:center;font-weight:800;font-size:22px;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
+.acard.on .cov{box-shadow:0 0 0 4px #fff,0 0 24px rgba(51,214,239,.7)!important}
+.acard .small{display:block}
+.artpanel{margin-top:10px;border:3px solid var(--teal);box-shadow:0 0 0 4px #000;border-radius:22px;padding:12px;background:linear-gradient(160deg,rgba(51,214,239,.14),#0b0e11 60%)}
+.artpanel .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 4px 8px}
+.artpanel .hd b{font-size:19px}
 .player{position:fixed;left:0;right:0;bottom:64px;background:#012b27;border-top:1px solid var(--line);z-index:5}
 .pin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 16px}
 .pin .cov{width:44px;height:44px}
@@ -365,6 +372,13 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
 <section class="view" id="v-radios">
   <div class="subnav"></div>
   <h1>Rádios</h1>
+  <h2 class="gh">Rádios 24h por artista</h2>
+  <p class="small" style="margin-top:-4px">Estações que tocam a discografia de um único artista o dia inteiro. O app procura todas as que existem e mostra só as que estão no ar.</p>
+  <div class="chips" id="artCats"></div>
+  <div class="row" id="artRadios"></div>
+  <div id="artPanel"></div>
+  <div style="display:flex;gap:8px;margin:10px 0 4px"><input type="text" id="artQ" placeholder="Procurar rádio de outro artista" style="flex:1"><button class="btn" id="artGo">Buscar</button></div>
+  <h2 class="gh">Todas as rádios</h2>
   <input type="text" id="radioQ" placeholder="Buscar rádio, cidade ou gênero" style="width:100%">
   <div class="chips" id="radioChips"></div>
   <div class="small" id="radioInfo" style="margin:6px 0 10px">Rádios brasileiras ao vivo, pela Radio Browser.</div>
@@ -566,7 +580,7 @@ const srcOf=t=>t.src||(cache[t.syn]||(cache[t.syn]=wav(t.syn)));
 /* ---- player ---- */
 const au1=new Audio(),au2=new Audio();au2.preload='none';let au=au1;let queue=[],qi=-1;
 const on=(ev,fn)=>{au1.addEventListener(ev,fn);au2.addEventListener(ev,fn)};
-const remote=t=>t.kind==='radio'||/^https?:/.test(t.src||'');
+const remote=t=>t.kind==='radio'||t.kind==='radio24'||/^https?:/.test(t.src||'');
 const byId=id=>T.find(t=>t.id===id);
 function playList(ids,i){queue=ids;qi=i;load()}
 function load(){
@@ -643,6 +657,105 @@ function renderMore(){
  document.querySelectorAll('.view .subnav:not(#comNav)').forEach(s=>{const cur=s.closest('.view').id.slice(2);s.innerHTML=mus.map(([v,l])=>`<button class="chip${v===cur?' on':''}" data-v="${v}">${l}</button>`).join('')});
  $('#comNav').innerHTML='<button class="chip" data-jump="c-enquetes">Enquetes</button><button class="chip" data-jump="c-promo">Promoções</button>';
 }
+/* ---- rádios de um artista só (24h) ---- */
+const ARTISTAS=[
+ ['Sertanejo','Zezé Di Camargo & Luciano',['Zezé Di Camargo','Zeze Di Camargo']],
+ ['Sertanejo','João Paulo & Daniel',['João Paulo e Daniel','Joao Paulo e Daniel','João Paulo & Daniel']],
+ ['Sertanejo','Leandro & Leonardo',['Leandro e Leonardo','Leandro & Leonardo']],
+ ['Sertanejo','Chitãozinho & Xororó',['Chitãozinho','Chitaozinho']],
+ ['Sertanejo','Rick & Renner',['Rick e Renner','Rick & Renner','Rick e Rener']],
+ ['Sertanejo','Jorge & Mateus',['Jorge e Mateus','Jorge & Mateus']],
+ ['Sertanejo','Bruno & Marrone',['Bruno e Marrone','Bruno & Marrone']],
+ ['Sertanejo','Milionário & José Rico',['Milionário e José Rico','Milionario e Jose Rico','Milionário & José Rico']],
+ ['Sertanejo','Tião Carreiro & Pardinho',['Tião Carreiro','Tiao Carreiro']],
+ ['Sertanejo','Gian & Giovani',['Gian e Giovani','Gian & Giovani']],
+ ['Sertanejo','Matogrosso & Mathias',['Matogrosso e Mathias','Matogrosso & Mathias']],
+ ['Sertanejo','Christian & Ralf',['Christian e Ralf','Christian & Ralf']],
+ ['Sertanejo','César Menotti & Fabiano',['César Menotti','Cesar Menotti']],
+ ['Sertanejo','Victor & Leo',['Victor e Leo','Victor & Leo']],
+ ['Sertanejo','Henrique & Juliano',['Henrique e Juliano','Henrique & Juliano']],
+ ['Sertanejo','Zé Neto & Cristiano',['Zé Neto e Cristiano','Ze Neto e Cristiano']],
+ ['Sertanejo','Marília Mendonça',['Marília Mendonça','Marilia Mendonca']],
+ ['Sertanejo','Gusttavo Lima',['Gusttavo Lima','Gustavo Lima']],
+ ['Sertanejo','Eduardo Costa',['Eduardo Costa']],
+ ['Sertanejo','Amado Batista',['Amado Batista']],
+ ['Rock nacional','Capital Inicial',['Capital Inicial']],
+ ['Rock nacional','Legião Urbana',['Legião Urbana','Legiao Urbana']],
+ ['Rock nacional','Raul Seixas',['Raul Seixas']],
+ ['Rock nacional','Titãs',['Titãs','Titas']],
+ ['Rock nacional','Barão Vermelho',['Barão Vermelho','Barao Vermelho']],
+ ['Rock nacional','Engenheiros do Hawaii',['Engenheiros do Hawaii']],
+ ['Rock nacional','Charlie Brown Jr.',['Charlie Brown Jr','Charlie Brown Junior','CBJR']],
+ ['Rock nacional','Skank',['Skank']],
+ ['Rock nacional','Paralamas do Sucesso',['Paralamas']],
+ ['Rock nacional','Mamonas Assassinas',['Mamonas']],
+ ['Rock nacional','Cazuza',['Cazuza']],
+ ['Rock nacional','Rita Lee',['Rita Lee']],
+ ['MPB e outros','Roberto Carlos',['Roberto Carlos']],
+ ['MPB e outros','Tim Maia',['Tim Maia']],
+ ['MPB e outros','Zé Ramalho',['Zé Ramalho','Ze Ramalho']],
+ ['MPB e outros','Djavan',['Djavan']],
+ ['Internacional','Queen',['Queen']],
+ ['Internacional','The Beatles',['Beatles']],
+ ['Internacional','Elvis Presley',['Elvis']],
+ ['Internacional','Michael Jackson',['Michael Jackson']],
+ ['Internacional','Bon Jovi',['Bon Jovi']],
+ ['Internacional','Guns N\' Roses',['Guns N','Guns and Roses']],
+ ['Internacional','Pink Floyd',['Pink Floyd']],
+ ['Internacional','Metallica',['Metallica']],
+ ['Internacional','AC/DC',['AC/DC','ACDC']]
+];
+const ART_CATS=['Todos',...new Set(ARTISTAS.map(a=>a[0]))];
+let artCat='Todos',artSel=null,artRes={},artBusy=false;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const ini=n=>n.split(/[\s&]+/).filter(w=>w&&w[0]===w[0].toUpperCase()&&/[A-ZÀ-Ú]/.test(w[0])).map(w=>w[0]).join('').slice(0,3);
+async function rbSearch(name){
+ const qs=new URLSearchParams({name,hidebroken:'true',order:'clickcount',reverse:'true',limit:'40'});
+ for(const h of ['de1','nl1','at1']){try{const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?${qs}`);if(r.ok)return await r.json()}catch(e){}}
+ throw new Error('rede');
+}
+async function artistStations(vars){
+ const seen=new Set(),out=[],keys=vars.map(norm);
+ for(const v of vars){
+  const js=await rbSearch(v);
+  for(const x of js){
+   const u=x.url_resolved||'';const nn=norm(x.name||'');
+   if(!u.startsWith('https://')||seen.has(x.stationuuid)||seen.has(nn+'|'+u))continue;
+   if(!keys.some(k=>nn.includes(k.split(' ')[0])))continue;
+   seen.add(x.stationuuid);seen.add(nn+'|'+u);out.push(x);
+  }
+ }
+ return out.map(x=>{const id='a24'+x.stationuuid;if(!byId(id))add({id,title:x.name.trim(),artist:['Rádio 24h',x.country,(x.tags||'').split(',').slice(0,2).join(', ')].filter(Boolean).join(' · '),kind:'radio24',src:x.url_resolved,h:x.name.length});return id});
+}
+function loadArtCache(){try{const c=JSON.parse(localStorage.getItem('onm-art24')||'null');if(c&&Date.now()-c.t<12*3600e3){for(const[k,v]of Object.entries(c.r))artRes[k]=v.map(x=>{const id='a24'+x.u;if(!byId(id))add({id,title:x.n,artist:x.a,kind:'radio24',src:x.s,h:x.n.length});return id});return true}}catch(e){}return false}
+function saveArtCache(){try{const r={};for(const[k,ids]of Object.entries(artRes))if(Array.isArray(ids))r[k]=ids.map(byId).filter(Boolean).map(t=>({u:t.id.slice(3),n:t.title,a:t.artist,s:t.src}));localStorage.setItem('onm-art24',JSON.stringify({t:Date.now(),r}))}catch(e){}}
+async function scanArtists(){
+ if(artBusy)return;artBusy=true;
+ if(!loadArtCache()){
+  let i=0;const work=async()=>{while(i<ARTISTAS.length){const a=ARTISTAS[i++];try{artRes[a[1]]=await artistStations(a[2])}catch(e){artRes[a[1]]='erro'}renderArt()}};
+  await Promise.all([work(),work(),work()]);saveArtCache();
+ }
+ artBusy=false;renderArt();
+}
+function renderArt(){
+ const done=Object.keys(artRes).length,list=ARTISTAS.filter(a=>artCat==='Todos'||a[0]===artCat);
+ $('#artCats').innerHTML=ART_CATS.map(c=>`<button class="chip${c===artCat?' on':''}" data-acat="${c}">${c}</button>`).join('');
+ const vis=list.filter(a=>!Array.isArray(artRes[a[1]])||artRes[a[1]].length);
+ $('#artRadios').innerHTML=vis.map(a=>{const r=artRes[a[1]],k=ARTISTAS.indexOf(a);
+  const st=r===undefined?'procurando…':r==='erro'?'sem conexão':`${r.length} rádio${r.length>1?'s':''}`;
+  return `<button class="card acard${artSel===a[1]?' on':''}" data-art24="${k}">${cover(k+3).replace('</div>',`<span class="ini">${esc(ini(a[1]))}</span></div>`)}<b>${esc(a[1])}</b><span class="small">${st}</span></button>`}).join('')
+  +(done<ARTISTAS.length?'':(vis.length?'':'<div class="empty" style="flex:1">Nenhuma rádio de artista no ar agora.</div>'));
+ if(artSel){const r=artRes[artSel];const ids=Array.isArray(r)?r:[];
+  $('#artPanel').innerHTML=`<div class="artpanel"><div class="hd"><b>${esc(artSel)}</b><button class="btn ghost" data-artclose style="min-height:38px;padding:4px 14px">Fechar</button></div>
+  <div class="list">${r===undefined?'<div class="empty">Procurando rádios…</div>':ids.length?ids.map(id=>row(byId(id),ids)).join(''):'<div class="empty">Nenhuma rádio encontrada para este artista agora.</div>'}</div></div>`;
+ }else $('#artPanel').innerHTML='';
+}
+async function searchArtist(){
+ const q=$('#artQ').value.trim();if(q.length<3)return toast('Digite o nome do artista');
+ artSel=q;artRes[q]=undefined;delete artRes[q];renderArt();
+ try{artRes[q]=await artistStations([q])}catch(e){artRes[q]='erro'}renderArt();
+}
+$('#artGo').onclick=searchArtist;$('#artQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchArtist()});
 let rTimer;$('#radioQ').addEventListener('input',()=>{clearTimeout(rTimer);rTimer=setTimeout(loadRadios,450)});
 async function loadRadios(){
  radioState='loading';renderAll();
@@ -689,6 +802,9 @@ document.addEventListener('click',e=>{
  else if(d.sendrep!==undefined){const t=byId(d.sendrep),m=document.querySelector('input[name=mot]:checked');if(sb&&t&&t.dbid)sb.from('denuncias').insert({faixa_id:t.dbid,motivo:m?m.nextElementSibling.textContent:''}).then(()=>{});close();toast('Denúncia enviada para análise')}
  else if(d.close!==undefined)close();
  else if(d.gen){rGen=d.gen;loadRadios()}
+ else if(d.acat){artCat=d.acat;renderArt()}
+ else if(d.art24){const a=ARTISTAS[+d.art24][1];artSel=artSel===a?null:a;renderArt();if(artSel)setTimeout(()=>$('#artPanel').scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
+ else if(d.artclose!==undefined){artSel=null;renderArt()}
  else if(d.plat){podPlat=d.plat;renderAll()}
  else if(d.cat){evCat=d.cat;renderAll()}
  else if(d.rem){const i=+d.rem;rem.has(i)?rem.delete(i):rem.add(i);store('onm-rem',[...rem]);renderAll();toast(rem.has(i)?'Você será avisado na véspera':'Lembrete removido')}
@@ -774,7 +890,7 @@ async function boot(){
     try{myVotes=JSON.parse(localStorage.getItem('onm-votes')||'{}')}catch(e){}}}catch(e){}
   renderAll();
  }
- loadRadios();
+ loadRadios();renderArt();setTimeout(scanArtists,1500);
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 boot();
