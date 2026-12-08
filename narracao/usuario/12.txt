@@ -1,0 +1,1 @@
+A Agenda mostra os eventos da cidade. Filtre por categoria e toque no sininho para ser lembrado.
