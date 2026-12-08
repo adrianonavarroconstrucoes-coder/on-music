@@ -158,3 +158,21 @@ create policy "admin audios" on storage.objects for all
 
 -- Para tornar alguém administrador (depois de criar o usuário em Authentication → Users):
 -- insert into admins (user_id, email) select id, email from auth.users where email = 'SEU-EMAIL-AQUI';
+
+-- ============================================================
+-- ONCAST EM VÍDEO E AO VIVO (rode também se já tinha rodado o arquivo antes)
+-- ============================================================
+alter table episodios add column if not exists youtube_url text;
+alter table episodios add column if not exists facebook_url text;
+alter table episodios alter column audio_url drop not null;
+
+create table if not exists ao_vivo (
+  id bigint generated always as identity primary key,
+  created_at timestamptz default now(),
+  titulo text not null,
+  url text not null,
+  ativo boolean default true
+);
+alter table ao_vivo enable row level security;
+create policy "ler ao vivo" on ao_vivo for select using (ativo);
+create policy "admin ao vivo" on ao_vivo for all using (is_admin()) with check (is_admin());

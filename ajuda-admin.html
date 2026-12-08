@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>On Music — Manual do administrador</title>
+<link rel="icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--c:#33d6ef;--grad:linear-gradient(180deg,#a6f4ff,#33d6ef 50%,#0aa6c4);--mute:#c3dde2;--red:#ff5a5a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:radial-gradient(90% 40% at 10% -5%,rgba(51,214,239,.22),transparent 60%),#07090b;color:#fff;font:16px/1.6 Lexend,system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:22px 18px 70px}
+h1,h2,h3,.btn{font-family:Fredoka,Lexend,sans-serif}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.1;margin:6px 0 8px;text-shadow:3px 3px 0 #000}
+h1 span{color:var(--c)}
+h2{font-size:25px;margin:38px 0 10px;display:flex;align-items:center;gap:10px}
+h2 .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#000;border:3px solid #000;font-size:19px}
+h3{font-size:18px;margin:18px 0 6px;color:var(--c)}
+p,li{color:var(--mute)}
+b{color:#fff}
+ol,ul{padding-left:22px}li{margin:4px 0}
+.nav{position:sticky;top:0;z-index:2;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:#07090be6;backdrop-filter:blur(8px)}
+.nav a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:4px 14px;border-radius:20px;border:2px solid rgba(51,214,239,.5);background:#000;color:#fff;text-decoration:none;font-size:14px}
+.card{background:linear-gradient(160deg,rgba(51,214,239,.1),#0b0e11 60%);border:3px solid var(--c);box-shadow:0 0 0 4px #000;border-radius:20px;padding:14px 18px;margin:12px 0}
+.tip{border-left:5px solid var(--c);background:#000;border-radius:12px;padding:10px 14px;margin:12px 0;color:var(--mute)}
+.warn{border-left-color:var(--red)}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 22px;border-radius:24px;border:3px solid #000;background:var(--grad);color:#000;font-weight:700;text-decoration:none}
+code{background:#000;border:1px solid rgba(51,214,239,.4);border-radius:6px;padding:1px 6px;color:#a6f4ff;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px solid rgba(51,214,239,.25);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--c);font-size:14px}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>On <span>Music</span> · Manual do administrador</h1>
+<p>Tudo o que a equipe do Garça On precisa para colocar anunciantes, agenda, enquetes e episódios do Oncast no aplicativo e cuidar do conteúdo enviado pelos artistas.</p>
+<p><a class="btn" href="admin.html">Abrir o painel do administrador</a></p>
+
+<nav class="nav">
+<a href="#entrar">Entrar</a><a href="#anuncios">Anúncios</a><a href="#aovivo">Ao vivo</a><a href="#oncast">Oncast</a><a href="#agenda">Agenda</a><a href="#enquetes">Enquetes</a><a href="#musicas">Músicas</a><a href="#denuncias">Denúncias</a><a href="#pedidos">Pedidos</a><a href="#equipe">Equipe</a><a href="#duvidas">Dúvidas</a>
+</nav>
+
+<h2 id="entrar"><span class="n">1</span>Entrar no painel</h2>
+<ol>
+<li>Abra <code>adrianonavarroconstrucoes-coder.github.io/on-music/admin.html</code>. Também dá para chegar lá pelo app: aba <b>Comunidade</b>, link <b>Área do administrador</b> no fim da página.</li>
+<li>Digite seu <b>e-mail</b> e sua <b>senha</b> e toque em <b>Entrar</b>.</li>
+<li>No alto aparecem as abas: Anúncios, Ao vivo, Oncast, Agenda, Enquetes, Músicas dos artistas, Denúncias, Pedidos de anúncio e Sugestões de evento.</li>
+</ol>
+<div class="tip">Esqueceu a senha? Digite o e-mail e toque em <b>Esqueci a senha</b>. Chega um link por e-mail para criar uma nova.</div>
+<div class="tip">Tudo o que você salvar aparece no aplicativo na hora: quem estiver com o app aberto vê ao recarregar ou voltar para a tela.</div>
+
+<h3>Os botões que se repetem em todas as abas</h3>
+<table>
+<tr><th>Botão</th><th>O que faz</th></tr>
+<tr><td><b>Adicionar</b></td><td>Abre o formulário para cadastrar um item novo.</td></tr>
+<tr><td><b>Editar</b></td><td>Abre o item para corrigir. Depois toque em <b>Salvar e publicar</b>.</td></tr>
+<tr><td><b>Excluir</b></td><td>Apaga para sempre. Toque duas vezes (a segunda é a confirmação). Para só tirar do ar sem apagar, use <b>Editar</b> e desmarque <b>No ar</b>.</td></tr>
+</table>
+
+<h2 id="anuncios"><span class="n">2</span>Anunciantes e promoções</h2>
+<p>Os anúncios aparecem na <b>tela inicial</b> (o primeiro da ordem vira o destaque) e na aba <b>Comunidade → Promoções</b>.</p>
+<ol>
+<li>Na aba <b>Anúncios</b>, toque em <b>Adicionar</b>.</li>
+<li>Preencha:
+ <ul>
+ <li><b>Empresa:</b> o nome que aparece em destaque (ex.: Pizzaria Forno Bom).</li>
+ <li><b>Oferta:</b> a promoção em uma frase (ex.: Pizza grande + refri com 20% de desconto às quartas).</li>
+ <li><b>Cupom:</b> o código que o cliente mostra na loja (ex.: <code>ONMUSIC20</code>). Pode deixar vazio se não houver cupom.</li>
+ <li><b>Tipo:</b> Destaque, Cupom, Patrocínio do podcast ou Divulgação de evento. Aparece como etiqueta no cartão.</li>
+ <li><b>Cor do cartão:</b> escolha a cor do anunciante. Cores claras deixam o texto mais legível.</li>
+ <li><b>Ordem:</b> o número 0 fica em primeiro lugar (destaque da tela inicial), depois 1, 2, 3…</li>
+ <li><b>No ar:</b> marcado = aparece no app.</li>
+ </ul></li>
+<li>Toque em <b>Salvar e publicar</b>.</li>
+</ol>
+<div class="tip">Contrato terminou? <b>Editar</b> → desmarque <b>No ar</b> → <b>Salvar</b>. O anúncio some do app, mas fica guardado para quando o cliente renovar.</div>
+<div class="tip">Para trocar o destaque da tela inicial, mude a <b>Ordem</b>: o anúncio com o menor número vai para o topo.</div>
+
+<h2 id="aovivo"><span class="n">3</span>Transmissão ao vivo do Oncast</h2>
+<p>As lives são feitas no <b>Facebook</b>. Quando a live começar, o app mostra um cartão vermelho <b>AO VIVO</b> na tela inicial e o player da live no topo da aba Oncast.</p>
+<ol>
+<li>Comece a live na página do Garça On no Facebook.</li>
+<li>No Facebook, abra a live, toque em <b>Compartilhar → Copiar link</b>.</li>
+<li>No painel, aba <b>Ao vivo</b> → <b>Adicionar</b>.</li>
+<li>Coloque o <b>Título</b> (ex.: Oncast ao vivo — Bastidores da festa), cole o <b>Link da live</b> e deixe marcado <b>Mostrar no app agora</b>.</li>
+<li><b>Salvar e publicar.</b> Em até 1 minuto, todo mundo com o app aberto vê a live.</li>
+<li>Quando a live acabar: <b>Editar</b> → desmarque <b>Mostrar no app agora</b> → <b>Salvar</b>.</li>
+</ol>
+<div class="tip warn">A live precisa estar como <b>Pública</b> no Facebook, senão o player não abre dentro do app. Se mesmo assim não aparecer, o botão <b>Assistir no Facebook</b> sempre funciona.</div>
+<div class="tip">Também funciona com link de live do YouTube, se um dia vocês transmitirem por lá.</div>
+
+<h2 id="oncast"><span class="n">4</span>Episódios do Oncast</h2>
+<p>Depois que o episódio sai no YouTube, Facebook e Instagram, cadastre-o no app para ele ficar na lista.</p>
+<ol>
+<li>Aba <b>Oncast</b> → <b>Adicionar</b>.</li>
+<li>Preencha <b>Título</b>, <b>Data</b> e <b>Duração</b> (ex.: 45 min).</li>
+<li>Cole os links que existirem:
+ <ul>
+ <li><b>Link do vídeo no YouTube</b> (o principal: o vídeo toca dentro do app com o botão <b>Assistir</b>).</li>
+ <li><b>Link do vídeo no Facebook</b>.</li>
+ <li><b>Link do post no Instagram</b>.</li>
+ </ul></li>
+<li><b>Áudio do episódio:</b> envie o arquivo <b>MP3</b>. É ele que permite <b>ouvir com a tela desligada</b> e <b>baixar para ouvir sem internet</b>.</li>
+<li><b>Salvar e publicar.</b></li>
+</ol>
+<h3>Como gerar o MP3 do episódio</h3>
+<ul>
+<li>No <b>CapCut</b>: abra o vídeo do episódio → <b>Exportar</b> → escolha exportar só o áudio (MP3).</li>
+<li>No computador, sites gratuitos de "converter MP4 para MP3" também resolvem.</li>
+<li>Prefira qualidade de voz (64 a 96 kbps): um episódio de 1 hora fica com 30 a 45 MB.</li>
+</ul>
+<div class="tip warn">O plano gratuito do banco de dados guarda até cerca de <b>1 GB</b> de arquivos e aceita arquivos de até <b>50 MB</b>. Por isso o vídeo fica no YouTube e no app vai só o áudio para baixar. Para baixar vídeos completos no celular será preciso um plano pago de armazenamento.</div>
+
+<h2 id="agenda"><span class="n">5</span>Agenda de eventos</h2>
+<ol>
+<li>Aba <b>Agenda</b> → <b>Adicionar</b>.</li>
+<li>Preencha <b>Data</b>, <b>Horário</b> (ex.: 19h), <b>Título</b>, <b>Local</b> e <b>Categoria</b>.</li>
+<li><b>Salvar e publicar.</b></li>
+</ol>
+<div class="tip">Eventos com data passada saem do app sozinhos. O próximo evento aparece automaticamente na tela inicial.</div>
+<div class="tip">Na aba <b>Sugestões de evento</b> ficam os eventos que o público sugeriu pelo app. Se aprovar, cadastre na Agenda e depois exclua a sugestão.</div>
+
+<h2 id="enquetes"><span class="n">6</span>Enquetes</h2>
+<ol>
+<li>Aba <b>Enquetes</b> → <b>Adicionar</b>.</li>
+<li>Escreva a <b>Pergunta</b> e as <b>Opções</b>, uma por linha (mínimo duas).</li>
+<li>Deixe <b>Ativa</b> marcado e salve. A enquete mais nova vira a "Enquete da semana" da tela inicial.</li>
+</ol>
+<p>O resultado aparece no próprio painel, com o total de votos e a porcentagem de cada opção. Para encerrar: <b>Editar</b> → desmarque <b>Ativa</b>.</p>
+<div class="tip warn">Depois que as pessoas começaram a votar, não mude a ordem das opções: os votos são contados pela posição.</div>
+
+<h2 id="musicas"><span class="n">7</span>Músicas dos artistas</h2>
+<p>Os artistas publicam sozinhos pelo app e assumem a responsabilidade. Aqui você acompanha tudo o que foi enviado.</p>
+<ul>
+<li><b>Ouvir:</b> confere a música.</li>
+<li><b>Ocultar:</b> tira a música do app sem apagar (use em caso de denúncia ou dúvida).</li>
+<li><b>Publicar:</b> devolve uma música oculta ao app.</li>
+<li><b>Excluir:</b> apaga o registro de vez.</li>
+</ul>
+
+<h2 id="denuncias"><span class="n">8</span>Denúncias</h2>
+<p>Quando um ouvinte denuncia uma música, ela aparece aqui com o motivo e o número da faixa. O número vermelho na aba mostra quantas existem.</p>
+<ol>
+<li>Leia o motivo e confira a faixa em <b>Músicas dos artistas</b> (botão <b>Ouvir</b>).</li>
+<li>Se a denúncia proceder, toque em <b>Ocultar faixa</b> direto na denúncia.</li>
+<li>Depois de resolver, <b>Exclua</b> a denúncia para a lista ficar limpa.</li>
+</ol>
+<div class="tip">Violação de direitos autorais (música de outra pessoa) deve ser ocultada logo que for comprovada.</div>
+
+<h2 id="pedidos"><span class="n">9</span>Pedidos de anúncio</h2>
+<p>Empresas que preencheram <b>Anuncie no On Music</b> aparecem aqui com nome, responsável, contato e tipo de anúncio. Entre em contato, feche o negócio e cadastre o anúncio na aba <b>Anúncios</b>. Depois, exclua o pedido.</p>
+
+<h2 id="equipe"><span class="n">10</span>Colocar mais alguém como administrador</h2>
+<ol>
+<li>Entre no <b>supabase.com</b> com a conta do projeto do On Music.</li>
+<li><b>Authentication → Users → Add user → Create new user</b>: coloque o e-mail e uma senha provisória e marque <b>Auto Confirm User</b>.</li>
+<li><b>SQL Editor</b> → cole e rode, trocando o e-mail:<br><code>insert into admins (user_id, email) select id, email from auth.users where email = 'pessoa@email.com';</code></li>
+<li>Passe o e-mail e a senha provisória para a pessoa. Ela pode criar uma senha nova em <b>Esqueci a senha</b>.</li>
+</ol>
+<p>Para tirar o acesso de alguém: <b>SQL Editor</b> → <code>delete from admins where email = 'pessoa@email.com';</code></p>
+
+<h2 id="duvidas"><span class="n">11</span>Dúvidas comuns</h2>
+<div class="card"><b>Salvei e não apareceu no app.</b><p>Feche e abra o app de novo ou puxe a tela para baixo. Confira também se o item está marcado como <b>No ar</b> ou <b>Ativo</b>.</p></div>
+<div class="card"><b>"Este usuário não é administrador".</b><p>O e-mail entrou, mas ainda não foi colocado na lista de administradores. Faça o passo 3 da seção <a href="#equipe" style="color:var(--c)">Equipe</a>.</p></div>
+<div class="card"><b>O vídeo do Facebook não abre dentro do app.</b><p>O vídeo precisa ser <b>Público</b>. Se continuar, use o botão <b>Abrir no Facebook</b>. O YouTube é o que funciona melhor dentro do app.</p></div>
+<div class="card"><b>Erro ao enviar o áudio.</b><p>O arquivo passa de 50 MB. Exporte de novo com qualidade menor (64 kbps) ou divida o episódio em partes.</p></div>
+</main>
+</body>
+</html>

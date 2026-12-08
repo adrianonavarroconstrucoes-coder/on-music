@@ -77,6 +77,18 @@ input[type=text],input[type=email],select{font-size:16px;min-height:46px;padding
 .artpanel{margin-top:10px;border:3px solid var(--teal);box-shadow:0 0 0 4px #000;border-radius:22px;padding:12px;background:linear-gradient(160deg,rgba(51,214,239,.14),#0b0e11 60%)}
 .artpanel .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 4px 8px}
 .artpanel .hd b{font-size:19px}
+.livebox{position:relative;border:3px solid #ff3b3b;box-shadow:0 0 0 4px #000,0 0 30px rgba(255,59,59,.35);border-radius:22px;padding:12px;margin:6px 0 14px;background:linear-gradient(160deg,rgba(255,59,59,.16),#0b0e11 60%)}
+.livebox .lv{display:inline-flex;align-items:center;gap:8px;background:#ff3b3b;color:#fff;font-weight:800;border-radius:12px;padding:2px 12px;border:2px solid #000;font-size:14px}
+.livebox .lv i{width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.livebox b.tt{display:block;font-size:19px;margin:8px 2px}
+.frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:2px solid #000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.livebox .acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.livebox .acts2 a,.livebox .acts2 button{min-height:40px;padding:8px 14px;border-radius:20px;border:2px solid #ff3b3b;background:#000;color:#fff;text-decoration:none;font-size:14px}
+.tile.livet{border-color:#ff3b3b!important;box-shadow:0 0 0 4px #000,0 0 26px rgba(255,59,59,.4)!important}
+.tile.livet .k{color:#fff!important;background:#ff3b3b!important;border-color:#000!important}
+.ep .dl{border-color:#7deaff!important}
 .player{position:fixed;left:0;right:0;bottom:64px;background:#012b27;border-top:1px solid var(--line);z-index:5}
 .pin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 16px}
 .pin .cov{width:44px;height:44px}
@@ -350,6 +362,7 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
     <div><div class="small" id="heroLbl">Toque no botão para ligar o som</div><div class="now" id="heroNow">Manhã no Lago</div><div class="mute" id="heroArt">Catálogo livre</div></div>
   </div>
   <div id="homeAd" style="margin-top:14px"></div>
+  <div id="homeLive"></div>
   <button class="tile" data-v="podcast" id="homeEp"></button>
   <button class="tile" data-v="agenda" id="homeEv"></button>
   <button class="tile" data-v="comunidade" id="homePoll"></button>
@@ -439,6 +452,7 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
    <p>O podcast do Garça On. Episódios do Instagram e do Facebook para ouvir aqui, mesmo com a tela desligada.</p>
    <div class="soc"><a href="https://www.instagram.com/garca_on/" target="_blank" rel="noopener">Instagram @garca_on</a><a href="https://www.facebook.com/share/1K4dpk6V27/" target="_blank" rel="noopener">Facebook Garça On</a></div>
   </div>
+  <div id="liveBox"></div>
   <div class="chips" id="podChips"></div>
   <div id="podList"></div>
   <p class="small pnote" id="podNote">Episódios de exemplo.</p>
@@ -542,7 +556,7 @@ let POLLS=[
  {q:'Qual evento você mais quer ver em dezembro?',o:['Show de artistas locais','Feira de artesanato','Corrida de rua','Cantata de Natal'],v:[42,25,18,31]},
  {q:'Qual tema o próximo episódio do podcast deve abordar?',o:['Trânsito no centro','Cultura e eventos','Esporte amador','Comércio local'],v:[19,37,14,22]},
  {q:'Que tipo de música você mais ouve?',o:['Sertanejo','Rock','Pop','Gospel','Rap'],v:[58,21,26,17,12]}];
-let myVotes={},rem=new Set(),evCat='Todos',podPlat='Todos';
+let myVotes={},rem=new Set(),evCat='Todos',podPlat='Todos',LIVE=null,offline=new Set();
 try{myVotes=JSON.parse(localStorage.getItem('onm-votes')||'{}');rem=new Set(JSON.parse(localStorage.getItem('onm-rem')||'[]'))}catch(e){}
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let favs=new Set(),pls=[{name:'Para a estrada',ids:[T[4].id,T[6].id]}];
@@ -585,8 +599,11 @@ const byId=id=>T.find(t=>t.id===id);
 function playList(ids,i){queue=ids;qi=i;load()}
 function load(){
  const t=byId(queue[qi]);if(!t)return;
- const nx=remote(t)?au2:au1;if(nx!==au){au.pause()}au=nx;
- au.src=srcOf(t);au.play().catch(()=>toast(t.kind==='radio'?'Esta rádio não respondeu. Tente outra':'Toque no play para começar'));
+ if(t.kind==='pod'&&!t.src&&t.syn==null)return toast('Este episódio é só em vídeo. Toque em Assistir');
+ const off=offline.has(t.src);
+ const nx=off?au1:remote(t)?au2:au1;if(nx!==au){au.pause()}au=nx;
+ if(off){caches.open(OFF).then(c=>c.match(t.src)).then(r=>r.blob()).then(b=>{au.src=URL.createObjectURL(b);return au.play()}).catch(()=>toast('Não foi possível tocar o arquivo baixado'))}
+ else{au.src=srcOf(t);au.play().catch(()=>toast(t.kind==='radio'||t.kind==='radio24'?'Esta rádio não respondeu. Tente outra':'Toque no play para começar'))}
  $('#player').hidden=false;$('#pCov').outerHTML=coverFor(t).replace('class="cov"','class="cov" id="pCov"');
  $('#pTit').textContent=t.title;$('#pArt').textContent=t.artist;
  $('#heroNow').textContent=t.title;$('#heroArt').textContent=t.artist;
@@ -631,11 +648,19 @@ function renderAll(){
 }
 function renderMore(){
  const eps=T.filter(t=>t.kind==='pod'),epIds=eps.map(t=>t.id);
- $('#podChips').innerHTML=['Todos','Instagram','Facebook'].map(g=>`<button class="chip${g===podPlat?' on':''}" data-plat="${g}">${g}</button>`).join('');
- $('#podList').innerHTML=eps.filter(t=>podPlat==='Todos'||t.plat===podPlat).map(t=>`<div class="ep">${podCover(t.h)}<div class="t"><b>${esc(t.title)}</b><span>${t.plat} · ${t.date} · ${t.len}</span></div>
-  <div class="acts"><button class="pl1" data-play="${t.id}" data-q="${epIds.join(',')}">${queue[qi]===t.id&&!au.paused?'Tocando':'Ouvir'}</button>
-  <a href="${esc(t.link||(t.plat==='Instagram'?IG:FB))}" target="_blank" rel="noopener">Ver no ${t.plat}</a>
-  <button data-fav="${t.id}">${favs.has(t.id)?'Salvo':'Salvar'}</button></div></div>`).join('');
+ $('#podChips').innerHTML=['Todos','Com vídeo','Baixados'].map(g=>`<button class="chip${g===podPlat?' on':''}" data-plat="${g}">${g}</button>`).join('');
+ const fil=t=>podPlat==='Todos'||(podPlat==='Com vídeo'&&(t.yt||t.fbv))||(podPlat==='Baixados'&&offline.has(t.src));
+ const shown=eps.filter(fil);
+ $('#podList').innerHTML=shown.length?shown.map(t=>{const net=/^https?:/.test(t.src||''),plats=[t.yt&&'YouTube',t.fbv&&'Facebook',t.link&&'Instagram'].filter(Boolean);
+  return `<div class="ep">${podCover(t.h)}<div class="t"><b>${esc(t.title)}</b><span>${[plats.join(' · ')||t.plat,t.date,t.len,offline.has(t.src)&&'baixado'].filter(Boolean).join(' · ')}</span></div>
+  <div class="acts">${t.yt||t.fbv?`<button class="pl1" data-watch="${t.id}">Assistir</button>`:''}${t.src||t.syn!=null?`<button class="${t.yt||t.fbv?'':'pl1'}" data-play="${t.id}" data-q="${epIds.join(',')}">${queue[qi]===t.id&&!au.paused?'Tocando':'Ouvir'}</button>`:''}
+  ${net?`<button class="dl" data-dl="${t.id}">${offline.has(t.src)?'Remover download':'Baixar (offline)'}</button>`:''}
+  ${t.yt?`<a href="${esc(t.yt)}" target="_blank" rel="noopener">YouTube</a>`:''}${t.fbv?`<a href="${esc(t.fbv)}" target="_blank" rel="noopener">Facebook</a>`:''}${t.link||(!t.yt&&!t.fbv)?`<a href="${esc(t.link||(t.plat==='Instagram'?IG:FB))}" target="_blank" rel="noopener">Instagram</a>`:''}
+  <button data-fav="${t.id}">${favs.has(t.id)?'Salvo':'Salvar'}</button></div></div>`}).join(''):`<div class="empty">${podPlat==='Baixados'?'Nenhum episódio baixado. Toque em "Baixar (offline)" num episódio para ouvir sem internet.':'Nenhum episódio aqui.'}</div>`;
+ const lv=LIVE?embedUrl(LIVE.url):'';
+ $('#liveBox').innerHTML=LIVE?`<div class="livebox"><span class="lv"><i></i>AO VIVO</span><b class="tt">${esc(LIVE.titulo||'Oncast ao vivo')}</b>${lv?`<div class="frame"><iframe src="${esc(lv)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`:''}
+  <div class="acts2"><a href="${esc(LIVE.url)}" target="_blank" rel="noopener">Assistir no Facebook</a></div></div>`:'';
+ $('#homeLive').innerHTML=LIVE?`<button class="tile livet" data-v="podcast"><div class="k">● AO VIVO AGORA</div><div class="big">${esc(LIVE.titulo||'Oncast ao vivo')}</div><div class="small">Toque para assistir no app</div></button>`:'';
  const cats=['Todos',...new Set(EVENTS.map(e=>e.c))];
  $('#evChips').innerHTML=cats.map(c=>`<button class="chip${c===evCat?' on':''}" data-cat="${c}">${c}</button>`).join('');
  $('#evList').innerHTML=EVENTS.map((e,i)=>({e,i})).filter(({e})=>evCat==='Todos'||e.c===evCat).map(({e,i})=>`<div class="ev"><div class="dt"><b>${e.d}</b><span>${e.m}</span></div><div class="info"><b>${esc(e.t)}</b><span>${e.h} · ${esc(e.p)} · ${e.c}</span></div>
@@ -780,6 +805,35 @@ async function searchArtist(){
  try{artRes[q]=await artistStations([q])}catch(e){artRes[q]='erro'}renderArt();
 }
 $('#artGo').onclick=searchArtist;$('#artQ').addEventListener('keydown',e=>{if(e.key==='Enter')searchArtist()});
+/* ---- vídeo: YouTube, Facebook e Instagram dentro do app ---- */
+function embedUrl(u){
+ if(!u)return '';
+ let m=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+ if(m)return `https://www.youtube.com/embed/${m[1]}?autoplay=1&playsinline=1&rel=0`;
+ m=u.match(/youtube\.com\/(?:channel\/)(UC[\w-]+)/);if(m)return `https://www.youtube.com/embed/live_stream?channel=${m[1]}&autoplay=1`;
+ if(/facebook\.com|fb\.watch/.test(u))return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&autoplay=true&width=720`;
+ m=u.match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/);if(m)return `https://www.instagram.com/p/${m[1]}/embed`;
+ return '';
+}
+function watch(t){
+ const urls=[t.yt,t.fbv,t.link].filter(Boolean),u=urls.find(embedUrl);if(!u)return toast('Este episódio ainda não tem vídeo');
+ au.pause();
+ open(`<b style="font-size:18px">${esc(t.title)}</b><div class="frame"><iframe src="${esc(embedUrl(u))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+ <a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Abrir no ${/youtu/.test(u)?'YouTube':/facebook|fb\./.test(u)?'Facebook':'Instagram'}</a>
+ <button class="btn" data-close>Fechar</button>`);
+}
+/* ---- episódios baixados para ouvir sem internet ---- */
+const OFF='onmusic-offline';
+async function loadOffline(){try{const c=await caches.open(OFF);offline=new Set((await c.keys()).map(r=>r.url))}catch(e){}}
+async function download(t){
+ if(offline.has(t.src)){try{(await caches.open(OFF)).delete(t.src)}catch(e){}offline.delete(t.src);renderAll();return toast('Removido dos baixados')}
+ toast('Baixando o episódio…');
+ try{
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  const r=await fetch(t.src,{mode:'cors'});if(!r.ok)throw 0;
+  await (await caches.open(OFF)).put(t.src,r);offline.add(t.src);renderAll();toast('Pronto! Disponível sem internet');
+ }catch(e){toast('Não foi possível baixar agora')}
+}
 let rTimer;$('#radioQ').addEventListener('input',()=>{clearTimeout(rTimer);rTimer=setTimeout(loadRadios,450)});
 async function loadRadios(){
  radioState='loading';renderAll();
@@ -830,6 +884,8 @@ document.addEventListener('click',e=>{
  else if(d.art24){const a=ARTISTAS[+d.art24][1];artSel=artSel===a?null:a;renderArt();if(artSel)setTimeout(()=>$('#artPanel').scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
  else if(d.artclose!==undefined){artSel=null;renderArt()}
  else if(d.plat){podPlat=d.plat;renderAll()}
+ else if(d.watch)watch(byId(d.watch));
+ else if(d.dl)download(byId(d.dl));
  else if(d.cat){evCat=d.cat;renderAll()}
  else if(d.rem){const i=+d.rem;rem.has(i)?rem.delete(i):rem.add(i);store('onm-rem',[...rem]);renderAll();toast(rem.has(i)?'Você será avisado na véspera':'Lembrete removido')}
  else if(d.copy){(navigator.clipboard?navigator.clipboard.writeText(d.copy):Promise.reject()).then(()=>toast('Cupom '+d.copy+' copiado'),()=>toast('Cupom: '+d.copy))}
@@ -892,7 +948,7 @@ document.addEventListener('pointermove',e=>{if(still||e.pointerType!=='mouse')re
  if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 async function boot(){
- sync();renderAll();
+ await loadOffline();sync();renderAll();
  if(CFG.JAMENDO_CLIENT_ID){try{
   const r=await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(CFG.JAMENDO_CLIENT_ID)}&format=json&limit=24&order=popularity_week&audioformat=mp32`);
   const js=await r.json();if(js.results&&js.results.length){const keep=T.filter(t=>t.kind!=='livre');T.splice(0,T.length,...keep);
@@ -903,7 +959,9 @@ async function boot(){
   try{const fx=await g('faixas',q=>q.eq('status','publicada').order('created_at',{ascending:false}).limit(200));
    const keep=T.filter(t=>t.kind!=='artista');T.splice(0,T.length,...keep);fx.forEach(x=>add({id:'a'+x.id,dbid:x.id,title:x.titulo,artist:x.artista,genre:x.genero,kind:'artista',src:x.audio_url}))}catch(e){}
   try{const ep=await g('episodios',q=>q.eq('ativo',true).order('data',{ascending:false}).limit(60));
-   if(ep.length){const keep=T.filter(t=>t.kind!=='pod');T.splice(0,T.length,...keep);ep.forEach(x=>{const d=new Date(x.data+'T12:00:00');add({id:'p'+x.id,title:x.titulo,artist:'Oncast · Garça On',kind:'pod',plat:x.plataforma||'Instagram',date:d.getDate()+' '+MES[d.getMonth()],len:x.duracao||'',src:x.audio_url,link:x.link})});$('#podNote').textContent=''}}catch(e){}
+   if(ep.length){const keep=T.filter(t=>t.kind!=='pod');T.splice(0,T.length,...keep);ep.forEach(x=>{const d=new Date(x.data+'T12:00:00');add({id:'p'+x.id,title:x.titulo,artist:'Oncast · Garça On',kind:'pod',plat:x.plataforma||'Instagram',date:d.getDate()+' '+MES[d.getMonth()],len:x.duracao||'',src:x.audio_url||'',link:x.link,yt:x.youtube_url,fbv:x.facebook_url})});$('#podNote').textContent=''}}catch(e){}
+  const getLive=async()=>{try{const lv=await g('ao_vivo',q=>q.eq('ativo',true).order('created_at',{ascending:false}).limit(1));const nl=lv[0]||null;if(JSON.stringify(nl)!==JSON.stringify(LIVE)){LIVE=nl;renderAll()}}catch(e){}};
+  await getLive();setInterval(getLive,60000);
   try{const ev=await g('eventos',q=>q.gte('data',new Date().toISOString().slice(0,10)).order('data'));
    if(ev.length){EVENTS=ev.map(x=>{const d=new Date(x.data+'T12:00:00');return{d:d.getDate(),m:MES[d.getMonth()],h:x.hora||'',t:x.titulo,p:x.local||'',c:x.categoria||'Outros'}});$('#evNote').textContent=''}}catch(e){}
   try{const ad=await g('anuncios',q=>q.eq('ativo',true).order('ordem'));

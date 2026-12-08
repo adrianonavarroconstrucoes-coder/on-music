@@ -64,18 +64,20 @@ input[type=color]{width:64px;height:44px;border:2px solid var(--line);border-rad
       <button class="btn" type="submit">Entrar</button>
       <span class="msg err" id="lErr"></span>
       <button class="btn g s" type="button" id="lReset">Esqueci a senha</button>
+      <a href="ajuda-admin.html" class="msg" style="color:var(--c)">Manual do administrador</a>
     </form>
   </section>
 
   <section id="vSetup" class="login card" hidden>
     <h1>On <span>Music</span> · Admin</h1>
     <p class="msg">O banco de dados ainda não está ligado. Preencha o <b>config.js</b> com a URL e a chave do Supabase (veja o LEIA-ME).</p>
+    <p><a href="ajuda-admin.html" style="color:var(--c)">Manual do administrador</a></p>
   </section>
 
   <section id="vApp" hidden>
     <header>
       <h1>On <span>Music</span> · Admin</h1>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn g s" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Abrir o app</a><button class="btn g s" id="bOut">Sair</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn g s" href="ajuda-admin.html" style="text-decoration:none;display:inline-flex;align-items:center">Manual</a><a class="btn g s" href="./" style="text-decoration:none;display:inline-flex;align-items:center">Abrir o app</a><button class="btn g s" id="bOut">Sair</button></div>
     </header>
     <p class="msg" id="who"></p>
     <nav class="tabs" id="tabs"></nav>
@@ -113,9 +115,12 @@ const TABS={
  enquetes:{label:'Enquetes',order:['created_at',false],help:'A enquete mais recente que estiver ativa aparece como "Enquete da semana".',
   fields:[['pergunta','Pergunta','text',1],['opcoes','Opções (uma por linha)','lines',1],['ativa','Ativa','check']],
   line:r=>[r.pergunta+(r.ativa?'':' <span class="tag off">encerrada</span>'),resultados(r)]},
- episodios:{label:'Oncast',order:['data',false],help:'Envie o áudio do episódio (MP3). O link do post leva para o Instagram ou Facebook.',
-  fields:[['titulo','Título do episódio','text',1],['plataforma','Plataforma','select',0,['Instagram','Facebook']],['data','Data','date',1],['duracao','Duração (ex.: 24 min)','text'],['audio_url','Áudio do episódio','audio',1],['link','Link do post','text'],['ativo','No ar','check']],
-  line:r=>[r.titulo+(r.ativo?'':' <span class="tag off">fora do ar</span>'),[fmtD(r.data),r.plataforma,r.duracao].filter(Boolean).join(' · ')]},
+ ao_vivo:{label:'Ao vivo',order:['created_at',false],help:'Quando começar a live no Facebook, cole aqui o link do vídeo ao vivo e marque "Mostrar no app agora". O app mostra o player AO VIVO na tela inicial e no Oncast em até 1 minuto. Ao terminar, desmarque.',
+  fields:[['titulo','Título da live','text',1],['url','Link da live (Facebook ou YouTube)','text',1],['ativo','Mostrar no app agora','check']],
+  line:r=>[(r.ativo?'<span class="tag" style="color:#ff6b6b;border-color:#ff6b6b">NO AR</span> ':'')+r.titulo,r.url]},
+ episodios:{label:'Oncast',order:['data',false],help:'Cole os links do episódio no YouTube, Facebook e Instagram para assistir no app. Envie também o áudio (MP3) para ouvir com a tela desligada e baixar para ouvir sem internet.',
+  fields:[['titulo','Título do episódio','text',1],['data','Data','date',1],['duracao','Duração (ex.: 45 min)','text'],['youtube_url','Link do vídeo no YouTube','text'],['facebook_url','Link do vídeo no Facebook','text'],['link','Link do post no Instagram','text'],['audio_url','Áudio do episódio (MP3, para ouvir e baixar offline)','audio'],['ativo','No ar','check']],
+  line:r=>[r.titulo+(r.ativo?'':' <span class="tag off">fora do ar</span>'),[fmtD(r.data),r.duracao,r.youtube_url&&'YouTube',r.facebook_url&&'Facebook',r.link&&'Instagram',r.audio_url&&'áudio'].filter(Boolean).join(' · ')]},
  faixas:{label:'Músicas dos artistas',order:['created_at',false],noNew:1,help:'Músicas publicadas pelos artistas. Oculte para tirar do app sem apagar.',
   line:r=>[`${r.titulo} — ${r.artista}`+(r.status==='publicada'?'':' <span class="tag off">oculta</span>'),[r.genero,r.email,new Date(r.created_at).toLocaleString('pt-BR')].filter(Boolean).join(' · ')],
   extra:r=>`<a class="btn g s" href="${esc(r.audio_url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Ouvir</a><button class="btn g s" data-toggle="${r.id}" data-st="${r.status}">${r.status==='publicada'?'Ocultar':'Publicar'}</button>`},
@@ -127,7 +132,7 @@ const TABS={
  sugestoes_evento:{label:'Sugestões de evento',order:['created_at',false],noNew:1,noEdit:1,help:'Eventos sugeridos pelo público. Cadastre na Agenda os que forem aprovados.',
   line:r=>[r.titulo||'(sem nome)',[r.data_local,new Date(r.created_at).toLocaleDateString('pt-BR')].filter(Boolean).join(' · ')]},
 };
-let cur='eventos',data=[],votes=[],counts={};
+let cur='anuncios',data=[],votes=[],counts={};
 function resultados(r){
  const vs=votes.filter(v=>v.enquete_id===r.id),tot=vs.length||1;
  return `${vs.length} votos<div class="bars">${(r.opcoes||[]).map((o,j)=>{const n=vs.filter(v=>v.opcao===j).length,p=Math.round(n/tot*100);return `<div style="--p:${p}%"><span>${esc(o)}</span><b>${p}%</b></div>`}).join('')}</div>`;
@@ -140,7 +145,7 @@ async function load(){
  if(r.error){$('#rows').innerHTML=`<div class="empty err">Erro: ${esc(r.error.message)}</div>`;return}
  data=r.data;
  if(cur==='enquetes'){const v=await sb.from('enquete_votos').select('enquete_id,opcao').limit(100000);votes=v.data||[]}
- $('#rows').innerHTML=data.length?data.map(row=>{const[a,b]=t.line(row);return `<div class="row"><div><div class="t">${cur==='enquetes'||cur==='faixas'||cur==='anuncios'||cur==='episodios'?a.replace(/^([^<]*)/,m=>esc(m)):esc(a)}</div><div class="m">${cur==='enquetes'?b:esc(b)}</div></div>
+ $('#rows').innerHTML=data.length?data.map(row=>{const[a,b]=t.line(row);return `<div class="row"><div><div class="t">${cur==='enquetes'||cur==='faixas'||cur==='anuncios'||cur==='episodios'||cur==='ao_vivo'?a.replace(/^([^<]*)/,m=>esc(m)):esc(a)}</div><div class="m">${cur==='enquetes'?b:esc(b)}</div></div>
   <div class="a">${t.extra?t.extra(row):''}${t.noEdit?'':`<button class="btn g s" data-edit="${row.id}">Editar</button>`}<button class="btn r s" data-del="${row.id}">Excluir</button></div></div>`}).join(''):'<div class="empty">Nada por aqui ainda.</div>';
 }
 async function badges(){
@@ -170,10 +175,11 @@ $('#mForm').addEventListener('submit',async e=>{
    else if(ty==='number')rec[k]=Number(f.elements[k].value||0);
    else if(ty==='audio'){const file=f.elements[k+'__file'].files[0];
     if(file){const path=Date.now()+'-'+file.name.replace(/[^\w.-]/g,'_');const up=await sb.storage.from('oncast').upload(path,file,{contentType:file.type||'audio/mpeg'});if(up.error)throw up.error;rec[k]=sb.storage.from('oncast').getPublicUrl(path).data.publicUrl}
-    else rec[k]=f.elements[k].value;if(!rec[k])throw new Error('Envie o áudio do episódio')}
+    else rec[k]=f.elements[k].value||null}
    else rec[k]=f.elements[k].value.trim()||null;
   }
   if(cur==='enquetes'&&rec.opcoes.length<2)throw new Error('Coloque pelo menos duas opções');
+  if(cur==='episodios'&&!rec.youtube_url&&!rec.facebook_url&&!rec.link&&!rec.audio_url)throw new Error('Coloque pelo menos um link de vídeo ou o áudio');
   const id=f.dataset.id;const r=id?await sb.from(cur).update(rec).eq('id',id):await sb.from(cur).insert(rec);
   if(r.error)throw r.error;
   $('#modal').classList.remove('on');toast('Publicado no app');load();
