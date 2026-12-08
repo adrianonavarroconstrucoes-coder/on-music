@@ -1,1 +1,0 @@
-A Agenda mostra os eventos da cidade. Cadastre a data, o horário, o título, o local e a categoria. Os eventos que já passaram saem do aplicativo sozinhos.

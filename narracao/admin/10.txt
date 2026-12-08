@@ -1,1 +1,0 @@
-Em Enquetes, escreva a pergunta e as opções, uma por linha. A enquete mais nova vira a enquete da semana, e o resultado aparece aqui mesmo, com a porcentagem de cada opção.

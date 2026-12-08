@@ -1,1 +1,0 @@
-Por segurança, toda conta nova fica aguardando aprovação. Na aba Administradores, quem já tem acesso confere se a pessoa é da equipe e toca em Aprovar. Também é ali que se remove o acesso de alguém.

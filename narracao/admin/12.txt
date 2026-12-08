@@ -1,1 +1,0 @@
-Quando um ouvinte denuncia uma música, ela aparece em Denúncias com o motivo. Se a denúncia proceder, toque em Ocultar faixa. Depois, exclua a denúncia resolvida.
