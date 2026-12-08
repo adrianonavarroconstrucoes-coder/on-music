@@ -58,6 +58,16 @@ input[type=color]{width:64px;height:44px;border:2px solid var(--line);border-rad
   <section id="vLogin" class="login card" hidden>
     <h1>On <span>Music</span> · Admin</h1>
     <p class="msg">Área restrita da equipe Garça On.</p>
+    <div class="tabs" style="margin:10px 0 14px"><button class="tab on" type="button" data-auth="in">Entrar</button><button class="tab" type="button" data-auth="up">Criar conta</button></div>
+    <form id="fSignup" hidden>
+      <label>Nome completo<input type="text" id="sNome" required autocomplete="name" maxlength="80"></label>
+      <label>E-mail<input type="email" id="sEmail" required autocomplete="email"></label>
+      <label>Senha (mínimo 8 caracteres)<input type="password" id="sPass" required minlength="8" autocomplete="new-password"></label>
+      <label>Repita a senha<input type="password" id="sPass2" required minlength="8" autocomplete="new-password"></label>
+      <button class="btn" type="submit">Criar conta de administrador</button>
+      <span class="msg err" id="sErr"></span>
+      <p class="msg" style="margin:0">Depois de criar, um administrador precisa aprovar o seu acesso.</p>
+    </form>
     <form id="fLogin">
       <label>E-mail<input type="email" id="lEmail" required autocomplete="username"></label>
       <label>Senha<input type="password" id="lPass" required autocomplete="current-password"></label>
@@ -106,6 +116,9 @@ const fmtD=d=>d?new Date(d+(d.length===10?'T12:00:00':'')).toLocaleDateString('p
 
 /* Cada aba: tabela, campos do formulário e como mostrar cada linha */
 const TABS={
+ usuarios:{label:'Usuários do app',order:['created_at',false],noNew:1,noEdit:1,help:'Pessoas que se cadastraram no app com nome e celular ou e-mail e autorizaram contato. Toque em WhatsApp ou E-mail para conversar.',
+  line:r=>[`${r.nome} · ${r.telefone||r.email||''}`,[new Date(r.created_at).toLocaleString('pt-BR'),r.origem].filter(Boolean).join(' · ')],
+  extra:r=>{const d=String(r.telefone||'').replace(/\D/g,'');return d?`<a class="btn g s" href="https://wa.me/55${d}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">WhatsApp</a>`:r.email?`<a class="btn g s" href="mailto:${esc(r.email)}" style="text-decoration:none;display:inline-flex;align-items:center">E-mail</a>`:''}},
  eventos:{label:'Agenda',order:['data',true],help:'Eventos que aparecem na aba Agenda. Eventos com data passada somem do app sozinhos.',
   fields:[['data','Data','date',1],['hora','Horário (ex.: 19h)','text'],['titulo','Título','text',1],['local','Local','text'],['categoria','Categoria','select',0,['Música','Feira','Esporte','Cultura','Religião','Educação','Outros']]],
   line:r=>[`${fmtD(r.data)} · ${r.titulo}`,[r.hora,r.local,r.categoria].filter(Boolean).join(' · ')]},
@@ -129,10 +142,13 @@ const TABS={
   extra:r=>`<button class="btn g s" data-hide="${r.faixa_id}">Ocultar faixa</button>`},
  pedidos_anuncio:{label:'Pedidos de anúncio',order:['created_at',false],noNew:1,noEdit:1,help:'Empresas que pediram para anunciar pelo app.',
   line:r=>[r.empresa,[r.responsavel,r.contato,r.tipo,new Date(r.created_at).toLocaleDateString('pt-BR')].filter(Boolean).join(' · ')]},
+ admins:{label:'Administradores',key:'user_id',order:['aprovado',true],noNew:1,noEdit:1,help:'Quem criou conta no link do administrador. Aprove só pessoas da equipe. Quem está pendente não consegue entrar no painel.',
+  line:r=>[`${r.nome||'(sem nome)'} · ${r.email}`+(r.aprovado?'':' <span class="tag off">aguardando aprovação</span>'),r.created_at?'Cadastro em '+new Date(r.created_at).toLocaleString('pt-BR'):''],
+  extra:r=>r.aprovado?'':`<button class="btn s" data-aprovar="${r.user_id}">Aprovar</button>`},
  sugestoes_evento:{label:'Sugestões de evento',order:['created_at',false],noNew:1,noEdit:1,help:'Eventos sugeridos pelo público. Cadastre na Agenda os que forem aprovados.',
   line:r=>[r.titulo||'(sem nome)',[r.data_local,new Date(r.created_at).toLocaleDateString('pt-BR')].filter(Boolean).join(' · ')]},
 };
-let cur='anuncios',data=[],votes=[],counts={};
+let me=null,cur='anuncios',data=[],votes=[],counts={};
 function resultados(r){
  const vs=votes.filter(v=>v.enquete_id===r.id),tot=vs.length||1;
  return `${vs.length} votos<div class="bars">${(r.opcoes||[]).map((o,j)=>{const n=vs.filter(v=>v.opcao===j).length,p=Math.round(n/tot*100);return `<div style="--p:${p}%"><span>${esc(o)}</span><b>${p}%</b></div>`}).join('')}</div>`;
@@ -145,11 +161,12 @@ async function load(){
  if(r.error){$('#rows').innerHTML=`<div class="empty err">Erro: ${esc(r.error.message)}</div>`;return}
  data=r.data;
  if(cur==='enquetes'){const v=await sb.from('enquete_votos').select('enquete_id,opcao').limit(100000);votes=v.data||[]}
- $('#rows').innerHTML=data.length?data.map(row=>{const[a,b]=t.line(row);return `<div class="row"><div><div class="t">${cur==='enquetes'||cur==='faixas'||cur==='anuncios'||cur==='episodios'||cur==='ao_vivo'?a.replace(/^([^<]*)/,m=>esc(m)):esc(a)}</div><div class="m">${cur==='enquetes'?b:esc(b)}</div></div>
-  <div class="a">${t.extra?t.extra(row):''}${t.noEdit?'':`<button class="btn g s" data-edit="${row.id}">Editar</button>`}<button class="btn r s" data-del="${row.id}">Excluir</button></div></div>`}).join(''):'<div class="empty">Nada por aqui ainda.</div>';
+ $('#rows').innerHTML=data.length?data.map(row=>{const[a,b]=t.line(row);return `<div class="row"><div><div class="t">${['enquetes','faixas','anuncios','episodios','ao_vivo','admins'].includes(cur)?a.replace(/^([^<]*)/,m=>esc(m)):esc(a)}</div><div class="m">${cur==='enquetes'?b:esc(b)}</div></div>
+  <div class="a">${t.extra?t.extra(row):''}${t.noEdit?'':`<button class="btn g s" data-edit="${row.id}">Editar</button>`}<button class="btn r s" data-del="${row[t.key||'id']}">${cur==='admins'?(row.aprovado?'Remover acesso':'Recusar'):'Excluir'}</button></div></div>`}).join(''):'<div class="empty">Nada por aqui ainda.</div>';
 }
 async function badges(){
  for(const k of ['denuncias','pedidos_anuncio','sugestoes_evento']){const r=await sb.from(k).select('id',{count:'exact',head:true});counts[k]=r.count||0}
+ {const r=await sb.from('admins').select('user_id',{count:'exact',head:true}).eq('aprovado',false);counts.admins=r.count||0}
  tabsHtml();
 }
 function openForm(row){
@@ -192,7 +209,10 @@ document.addEventListener('click',async e=>{
  else if(d.close!==undefined)$('#modal').classList.remove('on');
  else if(d.edit)openForm(data.find(r=>String(r.id)===d.edit));
  else if(d.del){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Confirmar exclusão';setTimeout(()=>{b.dataset.sure='';b.textContent='Excluir'},4000);return}
-  const r=await sb.from(cur).delete().eq('id',d.del);if(r.error)return toast('Erro: '+r.error.message);toast('Excluído');load();badges()}
+  if(cur==='admins'&&d.del===me)return toast('Você não pode remover o seu próprio acesso');
+  const r=await sb.from(cur).delete().eq(TABS[cur].key||'id',d.del);if(r.error)return toast('Erro: '+r.error.message);toast('Excluído');load();badges()}
+ else if(d.aprovar){const r=await sb.from('admins').update({aprovado:true}).eq('user_id',d.aprovar);toast(r.error?'Erro: '+r.error.message:'Administrador aprovado');load();badges()}
+ else if(d.auth){document.querySelectorAll('[data-auth]').forEach(x=>x.classList.toggle('on',x===b));$('#fLogin').hidden=d.auth!=='in';$('#fSignup').hidden=d.auth!=='up'}
  else if(d.toggle){const st=d.st==='publicada'?'oculta':'publicada';const r=await sb.from('faixas').update({status:st}).eq('id',d.toggle);if(r.error)return toast('Erro: '+r.error.message);toast(st==='oculta'?'Faixa ocultada':'Faixa publicada');load()}
  else if(d.hide){const r=await sb.from('faixas').update({status:'oculta'}).eq('id',d.hide);toast(r.error?'Erro: '+r.error.message:'Faixa ocultada do app')}
 });
@@ -204,7 +224,12 @@ async function enter(){
  const{data:{session}}=await sb.auth.getSession();
  if(!session){$('#vLogin').hidden=false;$('#vApp').hidden=true;return}
  const ok=await sb.rpc('is_admin');
- if(ok.error||!ok.data){$('#vLogin').hidden=false;$('#vApp').hidden=true;$('#lErr').textContent='Este usuário não é administrador.';await sb.auth.signOut();return}
+ if(ok.error||!ok.data){
+  const own=await sb.from('admins').select('aprovado').eq('user_id',session.user.id).maybeSingle();
+  $('#vLogin').hidden=false;$('#vApp').hidden=true;
+  $('#lErr').textContent=own.data?'Seu cadastro está aguardando a aprovação de um administrador. Tente de novo depois.':'Este usuário não é administrador.';
+  await sb.auth.signOut();return}
+ me=session.user.id;
  $('#vLogin').hidden=true;$('#vApp').hidden=false;$('#who').textContent='Conectado como '+session.user.email;load();badges();
 }
 $('#fLogin').addEventListener('submit',async e=>{
@@ -212,6 +237,20 @@ $('#fLogin').addEventListener('submit',async e=>{
  const r=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
  if(r.error){$('#lErr').textContent='E-mail ou senha incorretos.';return}
  enter();
+});
+$('#fSignup').addEventListener('submit',async e=>{
+ e.preventDefault();$('#sErr').textContent='';
+ const nome=$('#sNome').value.trim(),email=$('#sEmail').value.trim(),p1=$('#sPass').value,p2=$('#sPass2').value;
+ if(nome.length<3)return $('#sErr').textContent='Digite seu nome completo.';
+ if(p1.length<8)return $('#sErr').textContent='A senha precisa ter pelo menos 8 caracteres.';
+ if(p1!==p2)return $('#sErr').textContent='As senhas não são iguais.';
+ const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
+ const r=await sb.auth.signUp({email,password:p1,options:{data:{nome},emailRedirectTo:location.href.split('#')[0]}});
+ btn.disabled=false;
+ if(r.error){$('#sErr').textContent=/registered|already/i.test(r.error.message)?'Este e-mail já tem cadastro. Use a aba Entrar.':'Não foi possível criar a conta: '+r.error.message;return}
+ await sb.auth.signOut();
+ e.target.reset();$('#sErr').style.color='var(--c)';
+ $('#sErr').textContent=r.data.session?'Conta criada! Agora um administrador precisa aprovar o seu acesso. Depois disso, entre pela aba Entrar.':'Conta criada! Confirme pelo link que enviamos ao seu e-mail. Depois, um administrador aprova o seu acesso.';
 });
 $('#lReset').onclick=async()=>{const em=$('#lEmail').value.trim();if(!em)return($('#lErr').textContent='Digite seu e-mail acima.');
  await sb.auth.resetPasswordForEmail(em,{redirectTo:location.href});$('#lErr').textContent='Se o e-mail for de um administrador, chegará um link para criar nova senha.'};

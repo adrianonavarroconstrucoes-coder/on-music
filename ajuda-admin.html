@@ -40,14 +40,15 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px s
 <p><a class="btn" href="admin.html">Abrir o painel do administrador</a></p>
 
 <nav class="nav">
-<a href="#entrar">Entrar</a><a href="#anuncios">Anúncios</a><a href="#aovivo">Ao vivo</a><a href="#oncast">Oncast</a><a href="#agenda">Agenda</a><a href="#enquetes">Enquetes</a><a href="#musicas">Músicas</a><a href="#denuncias">Denúncias</a><a href="#pedidos">Pedidos</a><a href="#equipe">Equipe</a><a href="#duvidas">Dúvidas</a>
+<a href="#entrar">Entrar</a><a href="#usuarios">Usuários</a><a href="#anuncios">Anúncios</a><a href="#aovivo">Ao vivo</a><a href="#oncast">Oncast</a><a href="#agenda">Agenda</a><a href="#enquetes">Enquetes</a><a href="#musicas">Músicas</a><a href="#denuncias">Denúncias</a><a href="#pedidos">Pedidos</a><a href="#equipe">Equipe</a><a href="#duvidas">Dúvidas</a>
 </nav>
 
 <h2 id="entrar"><span class="n">1</span>Entrar no painel</h2>
 <ol>
-<li>Abra <code>adrianonavarroconstrucoes-coder.github.io/on-music/admin.html</code>. Também dá para chegar lá pelo app: aba <b>Comunidade</b>, link <b>Área do administrador</b> no fim da página.</li>
+<li>Abra o link do administrador: <code>adrianonavarroconstrucoes-coder.github.io/on-music/admin.html</code>. Ele não aparece dentro do app: guarde o link e passe só para a equipe.</li>
+<li><b>Primeira vez?</b> Toque em <b>Criar conta</b>, preencha <b>nome</b>, <b>e-mail</b> e <b>senha</b> e confirme pelo link que chega no seu e-mail. Depois, um administrador aprova o seu acesso na aba <b>Administradores</b>.</li>
 <li>Digite seu <b>e-mail</b> e sua <b>senha</b> e toque em <b>Entrar</b>.</li>
-<li>No alto aparecem as abas: Anúncios, Ao vivo, Oncast, Agenda, Enquetes, Músicas dos artistas, Denúncias, Pedidos de anúncio e Sugestões de evento.</li>
+<li>No alto aparecem as abas: Usuários do app, Ao vivo, Oncast, Anúncios, Agenda, Enquetes, Músicas dos artistas, Denúncias, Pedidos de anúncio, Administradores e Sugestões de evento.</li>
 </ol>
 <div class="tip">Esqueceu a senha? Digite o e-mail e toque em <b>Esqueci a senha</b>. Chega um link por e-mail para criar uma nova.</div>
 <div class="tip">Tudo o que você salvar aparece no aplicativo na hora: quem estiver com o app aberto vê ao recarregar ou voltar para a tela.</div>
@@ -59,6 +60,11 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px s
 <tr><td><b>Editar</b></td><td>Abre o item para corrigir. Depois toque em <b>Salvar e publicar</b>.</td></tr>
 <tr><td><b>Excluir</b></td><td>Apaga para sempre. Toque duas vezes (a segunda é a confirmação). Para só tirar do ar sem apagar, use <b>Editar</b> e desmarque <b>No ar</b>.</td></tr>
 </table>
+
+<h2 id="usuarios"><span class="n">★</span>Usuários do app</h2>
+<p>Quem abre o app pela primeira vez faz um cadastro rápido com <b>nome</b> e <b>celular ou e-mail</b>, autorizando o contato. Na aba <b>Usuários do app</b> aparece a lista, do mais novo para o mais antigo.</p>
+<ul><li>Botão <b>WhatsApp</b>: abre a conversa com a pessoa.</li><li>Botão <b>E-mail</b>: abre um e-mail para ela (quando escolheu e-mail).</li><li><b>Excluir</b>: use quando a pessoa pedir para não receber mais contato.</li></ul>
+<div class="tip">Use os contatos só para assuntos do On Music e do Garça On, como novidades, eventos e promoções. É isso que a pessoa autorizou.</div>
 
 <h2 id="anuncios"><span class="n">2</span>Anunciantes e promoções</h2>
 <p>Os anúncios aparecem na <b>tela inicial</b> (o primeiro da ordem vira o destaque) e na aba <b>Comunidade → Promoções</b>.</p>
@@ -155,16 +161,16 @@ table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px s
 
 <h2 id="equipe"><span class="n">10</span>Colocar mais alguém como administrador</h2>
 <ol>
-<li>Entre no <b>supabase.com</b> com a conta do projeto do On Music.</li>
-<li><b>Authentication → Users → Add user → Create new user</b>: coloque o e-mail e uma senha provisória e marque <b>Auto Confirm User</b>.</li>
-<li><b>SQL Editor</b> → cole e rode, trocando o e-mail:<br><code>insert into admins (user_id, email) select id, email from auth.users where email = 'pessoa@email.com';</code></li>
-<li>Passe o e-mail e a senha provisória para a pessoa. Ela pode criar uma senha nova em <b>Esqueci a senha</b>.</li>
+<li>Passe o link do administrador para a pessoa. Ela toca em <b>Criar conta</b>, preenche nome, e-mail e senha e confirma pelo e-mail.</li>
+<li>No painel, abra a aba <b>Administradores</b> (o número vermelho mostra quantos estão aguardando).</li>
+<li>Confira se é alguém da equipe e toque em <b>Aprovar</b>. Pronto: a pessoa já consegue entrar.</li>
 </ol>
-<p>Para tirar o acesso de alguém: <b>SQL Editor</b> → <code>delete from admins where email = 'pessoa@email.com';</code></p>
+<p>Para tirar o acesso de alguém: aba <b>Administradores</b> → <b>Remover acesso</b>. Cadastros desconhecidos: <b>Recusar</b>.</p>
+<div class="tip warn">Nunca aprove quem você não conhece: o administrador pode mudar tudo no app.</div>
 
 <h2 id="duvidas"><span class="n">11</span>Dúvidas comuns</h2>
 <div class="card"><b>Salvei e não apareceu no app.</b><p>Feche e abra o app de novo ou puxe a tela para baixo. Confira também se o item está marcado como <b>No ar</b> ou <b>Ativo</b>.</p></div>
-<div class="card"><b>"Este usuário não é administrador".</b><p>O e-mail entrou, mas ainda não foi colocado na lista de administradores. Faça o passo 3 da seção <a href="#equipe" style="color:var(--c)">Equipe</a>.</p></div>
+<div class="card"><b>"Seu cadastro está aguardando aprovação".</b><p>A conta foi criada, mas ainda não foi aprovada. Peça para um administrador aprovar na aba <a href="#equipe" style="color:var(--c)">Administradores</a>.</p></div>
 <div class="card"><b>O vídeo do Facebook não abre dentro do app.</b><p>O vídeo precisa ser <b>Público</b>. Se continuar, use o botão <b>Abrir no Facebook</b>. O YouTube é o que funciona melhor dentro do app.</p></div>
 <div class="card"><b>Erro ao enviar o áudio.</b><p>O arquivo passa de 50 MB. Exporte de novo com qualidade menor (64 kbps) ou divida o episódio em partes.</p></div>
 </main>

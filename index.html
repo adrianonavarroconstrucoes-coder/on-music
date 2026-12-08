@@ -89,6 +89,10 @@ input[type=text],input[type=email],select{font-size:16px;min-height:46px;padding
 .tile.livet{border-color:#ff3b3b!important;box-shadow:0 0 0 4px #000,0 0 26px rgba(255,59,59,.4)!important}
 .tile.livet .k{color:#fff!important;background:#ff3b3b!important;border-color:#000!important}
 .ep .dl{border-color:#7deaff!important}
+.gate{position:fixed;inset:0;z-index:30;overflow:auto;display:grid;place-items:center;padding:18px;background:radial-gradient(90% 50% at 10% -5%,rgba(51,214,239,.3),transparent 60%),#07090b}
+.gcard{width:min(440px,100%);display:grid;gap:12px;background:linear-gradient(160deg,rgba(51,214,239,.14),#0b0e11 58%);border:3px solid #33d6ef;box-shadow:0 0 0 4px #000,0 0 30px rgba(51,214,239,.3);border-radius:26px;padding:22px}
+.glogo{width:210px;justify-self:center}
+.gcard h1{margin:0;text-align:center}.gcard>p{margin:0;text-align:center}
 .player{position:fixed;left:0;right:0;bottom:64px;background:#012b27;border-top:1px solid var(--line);z-index:5}
 .pin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 16px}
 .pin .cov{width:44px;height:44px}
@@ -480,7 +484,6 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
       <button class="btn" type="submit">Quero anunciar</button>
     </form>
   </div>
-  <p class="small" style="text-align:center;margin-top:28px"><a href="admin.html" style="color:var(--mute)">Área do administrador</a></p>
 </section>
 </div>
 
@@ -505,6 +508,21 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
   <button data-v="comunidade"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 13h3v7H4zm6.5-9h3v16h-3zM17 9h3v11h-3z"/></svg>Comunidade</button>
 </nav>
 
+<div class="gate" id="gate" hidden>
+ <form class="gcard" id="gForm" novalidate>
+  <svg viewBox="0 0 330 150" class="glogo" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M66 26a26 26 0 0 1 26 26" stroke="#000" stroke-width="14"/><path d="M66 26a26 26 0 0 1 26 26" stroke="#33d6ef" stroke-width="7"/><path d="M66 6a46 46 0 0 1 46 46" stroke="#000" stroke-width="14"/><path d="M66 6a46 46 0 0 1 46 46" stroke="#33d6ef" stroke-width="7"/></g><path d="M24 46h282a16 16 0 0 1 16 16v54a16 16 0 0 1-16 16H74l-30 16 5-16H24a16 16 0 0 1-16-16V62a16 16 0 0 1 16-16z" fill="#0a0c0e" stroke="#000" stroke-width="12" stroke-linejoin="round"/><path d="M24 46h282a16 16 0 0 1 16 16v54a16 16 0 0 1-16 16H74l-30 16 5-16H24a16 16 0 0 1-16-16V62a16 16 0 0 1 16-16z" fill="#0a0c0e" stroke="#33d6ef" stroke-width="4" stroke-linejoin="round"/><circle cx="54" cy="89" r="24" fill="none" stroke="#000" stroke-width="22"/><circle cx="54" cy="89" r="24" fill="none" stroke="#fff" stroke-width="14"/><path d="M47 78v22l18-11z" fill="#33d6ef" stroke="#000" stroke-width="3" stroke-linejoin="round"/><g font-family="Fredoka,Lexend,sans-serif" font-weight="700" font-size="64" paint-order="stroke" stroke="#000" stroke-width="9" stroke-linejoin="round"><text x="84" y="112" fill="#fff" textLength="44" lengthAdjust="spacingAndGlyphs">N</text><text x="138" y="112" fill="#33d6ef" textLength="168" lengthAdjust="spacingAndGlyphs">MUSIC</text></g></svg>
+  <h1>Bem-vindo!</h1>
+  <p class="mute">Faça um cadastro rápido para usar o On Music. É grátis e leva 10 segundos.</p>
+  <label>Seu nome<input type="text" id="gNome" autocomplete="name" maxlength="60" required></label>
+  <div class="small" style="margin-bottom:-6px">Como prefere receber novidades?</div>
+  <div class="chips" style="margin:0"><button type="button" class="chip on" data-gway="tel">Celular (WhatsApp)</button><button type="button" class="chip" data-gway="email">E-mail</button></div>
+  <label id="gTelL">Celular com DDD<input type="tel" id="gTel" autocomplete="tel" inputmode="tel" placeholder="(14) 99999-9999" maxlength="16"></label>
+  <label id="gMailL" hidden>E-mail<input type="email" id="gMail" autocomplete="email" inputmode="email" placeholder="voce@email.com" maxlength="120"></label>
+  <label class="chk"><input type="checkbox" id="gOk" required><span>Autorizo o Garça On a entrar em contato comigo sobre o app, eventos e promoções, e li a <a href="termos.html" target="_blank" style="color:var(--teal)">Política de Privacidade</a>.</span></label>
+  <span class="small" id="gErr" style="color:#ff8a8a"></span>
+  <button class="btn" type="submit">Entrar no app</button>
+ </form>
+</div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -600,7 +618,7 @@ function toggle(){
 }
 const step=d=>{if(!queue.length)return;qi=(qi+d+queue.length)%queue.length;load()};
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
-const sync=()=>{const p=!au.paused;$('#pPlay').innerHTML=p?ICON.pause:ICON.play;$('#bigSwitch').classList.toggle('play',p);$('#heroLbl').textContent=p?'Tocando agora':'Toque no botão para ligar o som'};
+const sync=()=>{const p=!au.paused;$('#pPlay').innerHTML=p?ICON.pause:ICON.play;$('#bigSwitch').classList.toggle('play',p);$('#heroLbl').textContent=p?'Tocando agora':((getUser()||{}).nome?`Olá, ${getUser().nome.split(' ')[0]}! Toque no botão para ligar o som`:'Toque no botão para ligar o som')};
 on('play',sync);on('pause',sync);on('ended',()=>step(1));
 on('timeupdate',()=>{$('#pCur').textContent=fmt(au.currentTime);$('#pDur').textContent=fmt(au.duration);if(au.duration)$('#pSeek').value=au.currentTime/au.duration*100});
 $('#pSeek').addEventListener('input',e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration});
@@ -932,7 +950,31 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.chip
 document.addEventListener('pointermove',e=>{if(still||e.pointerType!=='mouse')return;const c=e.target.closest('.ad,.tile');document.querySelectorAll('.ad,.tile').forEach(x=>{if(x!==c)x.style.transform=''});
  if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+/* ---- cadastro do usuário (nome + telefone) ---- */
+const getUser=()=>{try{return JSON.parse(localStorage.getItem('onm-user')||'null')}catch(e){return null}};
+const maskTel=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<3)return d;if(d.length<7)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
+$('#gTel').addEventListener('input',e=>{e.target.value=maskTel(e.target.value)});
+let gWay='tel';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gway]');if(!b)return;gWay=b.dataset.gway;
+ document.querySelectorAll('[data-gway]').forEach(x=>x.classList.toggle('on',x===b));$('#gTelL').hidden=gWay!=='tel';$('#gMailL').hidden=gWay!=='email';$('#gErr').textContent='';(gWay==='tel'?$('#gTel'):$('#gMail')).focus()});
+async function sendUser(u){
+ if(!sb||u.enviado)return;
+ try{const r=await sb.from('usuarios').insert({nome:u.nome,telefone:u.tel||null,email:u.email||null,aceite_contato:true,origem:/standalone/.test(matchMedia('(display-mode: standalone)').matches?'standalone':'')?'app instalado':'navegador'});
+  if(!r.error){u.enviado=true;try{localStorage.setItem('onm-user',JSON.stringify(u))}catch(e){}}}catch(e){}
+}
+function greet(u){if(u&&u.nome)$('#heroLbl').textContent=`Olá, ${u.nome.split(' ')[0]}! Toque no botão para ligar o som`}
+$('#gForm').addEventListener('submit',async e=>{
+ e.preventDefault();const nome=$('#gNome').value.trim(),dig=$('#gTel').value.replace(/\D/g,'');
+ if(nome.length<2)return $('#gErr').textContent='Digite seu nome.';
+ const mail=$('#gMail').value.trim();
+ if(gWay==='tel'&&(dig.length<10||dig.length>11))return $('#gErr').textContent='Digite o celular com DDD, por exemplo (14) 99999-9999.';
+ if(gWay==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return $('#gErr').textContent='Digite um e-mail válido.';
+ if(!$('#gOk').checked)return $('#gErr').textContent='Marque a autorização para continuar.';
+ const u=gWay==='tel'?{nome,tel:maskTel(dig),t:Date.now()}:{nome,email:mail,t:Date.now()};try{localStorage.setItem('onm-user',JSON.stringify(u))}catch(err){}
+ $('#gate').hidden=true;greet(u);toast(`Bem-vindo, ${nome.split(' ')[0]}!`);sendUser(u);
+});
 async function boot(){
+ {const u=getUser();if(!u)$('#gate').hidden=false;else{greet(u);sendUser(u)}}
  await loadOffline();sync();renderAll();
  if(CFG.JAMENDO_CLIENT_ID){try{
   const r=await fetch(`https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(CFG.JAMENDO_CLIENT_ID)}&format=json&limit=24&order=popularity_week&audioformat=mp32`);
