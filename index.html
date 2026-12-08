@@ -359,18 +359,18 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
 <section class="view on" id="v-inicio">
   <div class="hero"><canvas id="viz" aria-hidden="true"></canvas>
     <button class="switch" id="bigSwitch" aria-label="Tocar ou pausar"><b>ON</b><i></i></button>
-    <div><div class="small" id="heroLbl">Toque no botão para ligar o som</div><div class="now" id="heroNow">Manhã no Lago</div><div class="mute" id="heroArt">Catálogo livre</div></div>
+    <div><div class="small" id="heroLbl">Toque no botão para ligar o som</div><div class="now" id="heroNow">Rádios ao vivo</div><div class="mute" id="heroArt">Toque e comece a ouvir</div></div>
   </div>
   <div id="homeAd" style="margin-top:14px"></div>
   <div id="homeLive"></div>
   <button class="tile" data-v="podcast" id="homeEp"></button>
   <button class="tile" data-v="agenda" id="homeEv"></button>
   <button class="tile" data-v="comunidade" id="homePoll"></button>
-  <h2 class="gh">Catálogo livre</h2>
-  <div class="row" id="homeLivre"></div>
+  <div id="homeLivreBox" hidden><h2 class="gh">Catálogo livre</h2>
+  <div class="row" id="homeLivre"></div></div>
   <h2 class="gh">Artistas da região</h2>
   <div class="row" id="homeArt"></div>
-  <p class="small" id="homeNote">Faixas de demonstração geradas pelo próprio app.</p>
+  <p class="small" id="homeNote"></p>
 </section>
 
 <section class="view" id="v-minhas">
@@ -455,14 +455,14 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
   <div id="liveBox"></div>
   <div class="chips" id="podChips"></div>
   <div id="podList"></div>
-  <p class="small pnote" id="podNote">Episódios de exemplo.</p>
+  <p class="small pnote" id="podNote"></p>
 </section>
 
 <section class="view" id="v-agenda">
   <h1>Agenda de Garça</h1>
   <div class="chips" id="evChips"></div>
   <div id="evList"></div>
-  <p class="small" id="evNote">Eventos de exemplo.</p>
+  <p class="small" id="evNote"></p>
   <button class="btn ghost" id="evSug" style="margin-top:14px">Sugerir um evento</button>
 </section>
 
@@ -470,7 +470,7 @@ body.playing .logo .arcs path:nth-child(4){animation-delay:.25s}
   <h1>Comunidade</h1>
   <div class="subnav" id="comNav"></div>
   <div id="c-enquetes"><h2>Enquetes</h2><div id="pollList"></div></div>
-  <div id="c-promo"><h2>Promoções e anunciantes</h2><div class="ads" id="adList"></div><p class="small" id="adNote">Anunciantes e cupons de exemplo.</p>
+  <div id="c-promo"><h2>Promoções e anunciantes</h2><div class="ads" id="adList"></div><p class="small" id="adNote"></p>
     <h2>Anuncie no On Music</h2>
     <form id="adForm">
       <label>Nome da empresa<input type="text" id="aEmp" required></label>
@@ -529,37 +529,20 @@ const podCover=h=>`<div class="cov pcov"><svg viewBox="0 0 60 60"><circle cx="30
 const coverFor=t=>t.kind==='pod'?podCover(t.h):cover(t.h);
 const cover=h=>`<div class="cov" style="background:${HUES[h%HUES.length]}"><svg viewBox="0 0 100 50"><rect width="100" height="50" rx="25" fill="#003631" opacity=".35"/><circle cx="${h%2?72:28}" cy="25" r="18" fill="#fff"/></svg></div>`;
 
-/* ---- dados de exemplo ---- */
+/* ---- dados (vêm do banco; o app começa vazio) ---- */
 const T=[];let uid=0;
 const add=(o)=>{o.id=o.id||('t'+(uid++));o.h=o.h??uid;T.push(o);return o};
-[['Manhã no Lago','Coletivo Ventania'],['Ipê Amarelo','Duo Serra Azul'],['Neblina na Avenida','Lua Calma'],['Feira de Domingo','Coletivo Ventania'],['Trem das Seis','Banda Horizonte'],['Céu de Julho','Lua Calma']]
- .forEach(([t,a],i)=>add({title:t,artist:a,kind:'livre',syn:i+3}));
-[['Rafa Lins','Estrada de Terra','Sertanejo'],['Rafa Lins','Café na Varanda','Sertanejo'],['Banda Garoa','Ruas Molhadas','Rock'],['MC Brisa','Quebrada Ligada','Rap']]
- .forEach(([a,t,g],i)=>add({title:t,artist:a,genre:g,kind:'artista',syn:i+20}));
 let RADIOS=[],radioState='idle';const RADIO_GENRES=['Todas','Sertanejo','Gospel','Pop','Rock','MPB','Notícias','Eletrônica','Pagode'];
-const RADIOS_OLD=[['Estação Sertaneja','Sertanejo','São Paulo'],['Rock Paulista','Rock','São Paulo'],['Notícia 24h','Notícias','Brasília'],['Gospel Hits','Gospel','Rio de Janeiro'],['Clube MPB','MPB','Belo Horizonte'],['Pop Brasil','Pop','Curitiba'],['Eletrônica Noite','Eletrônica','Florianópolis'],['Raiz Caipira','Sertanejo','Marília']];
 
-[['Ep. 12 — Bastidores da festa de fim de ano','Instagram','18 nov','24 min'],['Ep. 11 — Conversa com artistas locais','Facebook','11 nov','31 min'],['Ep. 10 — O que muda no centro da cidade','Instagram','4 nov','19 min'],['Ep. 9 — Esporte amador em Garça','Facebook','28 out','27 min']]
- .forEach(([t,p,d,m],i)=>add({title:t,artist:'Oncast · Garça On',kind:'pod',plat:p,date:d,len:m,syn:40+i}));
-let EVENTS=[
- {d:5,m:'dez',h:'19h',t:'Show de artistas locais',p:'Praça central',c:'Música'},
- {d:7,m:'dez',h:'8h',t:'Feira de artesanato e comida',p:'Calçadão',c:'Feira'},
- {d:13,m:'dez',h:'7h',t:'Corrida de rua de fim de ano',p:'Saída do lago',c:'Esporte'},
- {d:14,m:'dez',h:'20h',t:'Acendimento da decoração de Natal',p:'Lago municipal',c:'Cultura'},
- {d:20,m:'dez',h:'18h',t:'Cantata de Natal',p:'Igreja matriz',c:'Música'},
- {d:10,m:'jan',h:'21h',t:'Noite do rock independente',p:'Espaço cultural',c:'Música'}];
-let ADS=[
- {k:'Destaque',t:'Pizzaria Forno Bom',o:'Pizza grande + refri com 20% de desconto às quartas',c:'ONMUSIC20',bg:'#33d6ef'},
- {k:'Cupom',t:'Ótica Visão Clara',o:'Armação grátis na compra das lentes',c:'GARCAON',bg:'#a6f4ff'},
- {k:'Patrocínio do podcast',t:'Academia Movimento',o:'Primeira semana de treino sem custo',c:'ONTREINO',bg:'#ffffff'}];
-let POLLS=[
- {q:'Qual evento você mais quer ver em dezembro?',o:['Show de artistas locais','Feira de artesanato','Corrida de rua','Cantata de Natal'],v:[42,25,18,31]},
- {q:'Qual tema o próximo episódio do podcast deve abordar?',o:['Trânsito no centro','Cultura e eventos','Esporte amador','Comércio local'],v:[19,37,14,22]},
- {q:'Que tipo de música você mais ouve?',o:['Sertanejo','Rock','Pop','Gospel','Rap'],v:[58,21,26,17,12]}];
+let EVENTS=[];
+let ADS=[];
+let POLLS=[];
 let myVotes={},rem=new Set(),evCat='Todos',podPlat='Todos',LIVE=null,offline=new Set();
 try{myVotes=JSON.parse(localStorage.getItem('onm-votes')||'{}');rem=new Set(JSON.parse(localStorage.getItem('onm-rem')||'[]'))}catch(e){}
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let favs=new Set(),pls=[{name:'Para a estrada',ids:[T[4].id,T[6].id]}];
+let favs=new Set(),pls=[];
+try{pls=JSON.parse(localStorage.getItem('onm-pls')||'[]')}catch(e){}
+const savePls=()=>store('onm-pls',pls.map(p=>({name:p.name,ids:p.ids.filter(id=>!/^t\d/.test(id))})));
 try{favs=new Set(JSON.parse(localStorage.getItem('onm-favs')||'[]'))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('onm-favs',JSON.stringify([...favs]))}catch(e){}};
 
@@ -611,7 +594,8 @@ function load(){
  renderAll();
 }
 function toggle(){
- if(qi<0){playList(T.filter(t=>t.kind==='livre').map(t=>t.id),0);return}
+ if(qi<0){const pick=[T.filter(t=>t.kind==='livre'),T.filter(t=>t.kind==='artista'),RADIOS.map(byId).filter(Boolean)].find(a=>a.length);
+  if(!pick)return toast('Carregando as rádios… tente de novo em instantes');playList(pick.map(t=>t.id),0);return}
  au.paused?au.play().catch(()=>{}):au.pause();
 }
 const step=d=>{if(!queue.length)return;qi=(qi+d+queue.length)%queue.length;load()};
@@ -633,11 +617,11 @@ const card=(t,ids)=>`<button class="card" data-play="${t.id}" data-q="${ids.join
 let rGen='Todas';
 function renderAll(){
  const liv=T.filter(t=>t.kind==='livre'),art=T.filter(t=>t.kind==='artista');
- $('#homeLivre').innerHTML=liv.map(t=>card(t,liv.map(x=>x.id))).join('');
- $('#homeArt').innerHTML=art.map(t=>card(t,art.map(x=>x.id))).join('');
+ $('#homeLivreBox').hidden=!liv.length;$('#homeLivre').innerHTML=liv.map(t=>card(t,liv.map(x=>x.id))).join('');
+ $('#homeArt').innerHTML=art.length?art.map(t=>card(t,art.map(x=>x.id))).join(''):'<button class="tile" data-v="artistas" style="margin-top:0"><div class="k">Artistas de Garça</div><div class="big">Seja o primeiro a publicar sua música</div><div class="small">Toque para enviar</div></button>';
  $('#localList').innerHTML=list(T.filter(t=>t.kind==='local'),'Nenhuma música escolhida ainda.');
  const groups={};art.forEach(t=>(groups[t.artist]=groups[t.artist]||[]).push(t));
- $('#artList').innerHTML=Object.entries(groups).map(([a,ts])=>`<div class="artist"><div class="av">${esc(a[0])}</div><div><b>${esc(a)}</b><div class="small">${ts.length} faixa${ts.length>1?'s':''} · ${esc(ts[0].genre||'')}</div></div></div><div class="list">${list(ts)}</div>`).join('');
+ $('#artList').innerHTML=Object.entries(groups).map(([a,ts])=>`<div class="artist"><div class="av">${esc(a[0])}</div><div><b>${esc(a)}</b><div class="small">${ts.length} faixa${ts.length>1?'s':''} · ${esc(ts[0].genre||'')}</div></div></div><div class="list">${list(ts)}</div>`).join('')||'<div class="empty" style="margin-top:14px">Ainda não há músicas publicadas. Seja o primeiro artista do On Music!</div>';
  $('#favList').innerHTML=list(T.filter(t=>favs.has(t.id)),'Toque no coração de uma música para salvá-la aqui.');
  $('#plList').innerHTML=pls.length?pls.map((p,i)=>`<details class="pl" ${p.open?'open':''} data-pl="${i}"><summary>${esc(p.name)} <span class="small">${p.ids.length} música${p.ids.length===1?'':'s'}</span></summary><div class="list">${list(p.ids.map(byId).filter(Boolean),'Playlist vazia. Use ⋮ em uma música para adicionar.')}</div></details>`).join(''):'<div class="empty">Nenhuma playlist ainda.</div>';
  $('#radioChips').innerHTML=RADIO_GENRES.map(g=>`<button class="chip${g===rGen?' on':''}" data-gen="${g}">${g}</button>`).join('');
@@ -656,7 +640,7 @@ function renderMore(){
   <div class="acts">${t.yt||t.fbv?`<button class="pl1" data-watch="${t.id}">Assistir</button>`:''}${t.src||t.syn!=null?`<button class="${t.yt||t.fbv?'':'pl1'}" data-play="${t.id}" data-q="${epIds.join(',')}">${queue[qi]===t.id&&!au.paused?'Tocando':'Ouvir'}</button>`:''}
   ${net?`<button class="dl" data-dl="${t.id}">${offline.has(t.src)?'Remover download':'Baixar (offline)'}</button>`:''}
   ${t.yt?`<a href="${esc(t.yt)}" target="_blank" rel="noopener">YouTube</a>`:''}${t.fbv?`<a href="${esc(t.fbv)}" target="_blank" rel="noopener">Facebook</a>`:''}${t.link||(!t.yt&&!t.fbv)?`<a href="${esc(t.link||(t.plat==='Instagram'?IG:FB))}" target="_blank" rel="noopener">Instagram</a>`:''}
-  <button data-fav="${t.id}">${favs.has(t.id)?'Salvo':'Salvar'}</button></div></div>`}).join(''):`<div class="empty">${podPlat==='Baixados'?'Nenhum episódio baixado. Toque em "Baixar (offline)" num episódio para ouvir sem internet.':'Nenhum episódio aqui.'}</div>`;
+  <button data-fav="${t.id}">${favs.has(t.id)?'Salvo':'Salvar'}</button></div></div>`}).join(''):`<div class="empty">${podPlat==='Baixados'?'Nenhum episódio baixado. Toque em "Baixar (offline)" num episódio para ouvir sem internet.':'Nenhum episódio publicado ainda.'}</div>`;
  const lv=LIVE?embedUrl(LIVE.url):'';
  $('#liveBox').innerHTML=LIVE?`<div class="livebox"><span class="lv"><i></i>AO VIVO</span><b class="tt">${esc(LIVE.titulo||'Oncast ao vivo')}</b>${lv?`<div class="frame"><iframe src="${esc(lv)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`:''}
   <div class="acts2"><a href="${esc(LIVE.url)}" target="_blank" rel="noopener">Assistir no Facebook</a></div></div>`:'';
@@ -664,20 +648,21 @@ function renderMore(){
  const cats=['Todos',...new Set(EVENTS.map(e=>e.c))];
  $('#evChips').innerHTML=cats.map(c=>`<button class="chip${c===evCat?' on':''}" data-cat="${c}">${c}</button>`).join('');
  $('#evList').innerHTML=EVENTS.map((e,i)=>({e,i})).filter(({e})=>evCat==='Todos'||e.c===evCat).map(({e,i})=>`<div class="ev"><div class="dt"><b>${e.d}</b><span>${e.m}</span></div><div class="info"><b>${esc(e.t)}</b><span>${e.h} · ${esc(e.p)} · ${e.c}</span></div>
-  <button class="ib${rem.has(i)?' fav':''}" data-rem="${i}" aria-label="Lembrar"><svg viewBox="0 0 24 24" fill="${rem.has(i)?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21h4"/></svg></button></div>`).join('');
+  <button class="ib${rem.has(i)?' fav':''}" data-rem="${i}" aria-label="Lembrar"><svg viewBox="0 0 24 24" fill="${rem.has(i)?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21h4"/></svg></button></div>`).join('')||'<div class="empty">Nenhum evento na agenda no momento.</div>';
  const adHtml=a=>`<div class="ad" style="background:${a.bg}"><span class="k">${a.k}</span><b>${esc(a.t)}</b><span>${esc(a.o)}</span>${a.c?`<div class="code"><span>${esc(a.c)}</span><button data-copy="${esc(a.c)}">Copiar cupom</button></div>`:''}</div>`;
- $('#adList').innerHTML=ADS.map(adHtml).join('');
- $('#homeAd').innerHTML=adHtml(ADS[0]);
+ $('#adList').innerHTML=ADS.map(adHtml).join('')||'<div class="empty">Nenhuma promoção no momento. Sua empresa pode ser a primeira: veja abaixo como anunciar.</div>';
+ $('#homeAd').innerHTML=ADS.length?adHtml(ADS[0]):'';
  $('#pollList').innerHTML=POLLS.map((p,i)=>{
   const mv=myVotes[p.id??i],tot=Math.max(1,p.v.reduce((a,b)=>a+b,0));
   return `<div class="poll"><div class="q">${esc(p.q)}</div>${mv===undefined
    ?p.o.map((o,j)=>`<button class="opt" data-vote="${i}:${j}">${esc(o)}</button>`).join('')
-   :p.o.map((o,j)=>{const n=p.v[j],pc=Math.round(n/tot*100);return `<div class="res${mv===j?' mine':''}"><i style="width:${pc}%"></i><span>${esc(o)}${mv===j?' (seu voto)':''}</span><span class="pc">${pc}%</span></div>`}).join('')+`<span class="small">${tot} votos</span>`}</div>`}).join('');
+   :p.o.map((o,j)=>{const n=p.v[j],pc=Math.round(n/tot*100);return `<div class="res${mv===j?' mine':''}"><i style="width:${pc}%"></i><span>${esc(o)}${mv===j?' (seu voto)':''}</span><span class="pc">${pc}%</span></div>`}).join('')+`<span class="small">${tot} votos</span>`}</div>`}).join('')||'<div class="empty">Nenhuma enquete aberta no momento.</div>';
  const ct=byId(queue[qi]);$('#oncastLogo').classList.toggle('live',!!ct&&ct.kind==='pod'&&!au.paused);
  const e0=EVENTS[0],ep=eps[0],p0=POLLS[0];
- $('#homeEp').innerHTML=`<div class="k">Novo no Oncast</div><div class="big">${esc(ep.title)}</div><div class="small">${ep.plat} · ${ep.len}</div>`;
- $('#homeEv').innerHTML=`<div class="k">Próximo evento</div><div class="big">${e0.d} ${e0.m} — ${esc(e0.t)}</div><div class="small">${e0.h} · ${esc(e0.p)}</div>`;
- $('#homePoll').innerHTML=`<div class="k">Enquete da semana</div><div class="big">${esc(p0.q)}</div><div class="small">${myVotes[p0.id??0]===undefined?'Toque para votar':'Você já votou. Veja o resultado'}</div>`;
+ $('#homeEp').hidden=!ep;$('#homeEv').hidden=!e0;$('#homePoll').hidden=!p0;
+ if(ep)$('#homeEp').innerHTML=`<div class="k">Novo no Oncast</div><div class="big">${esc(ep.title)}</div><div class="small">${ep.plat} · ${ep.len}</div>`;
+ if(e0)$('#homeEv').innerHTML=`<div class="k">Próximo evento</div><div class="big">${e0.d} ${e0.m} — ${esc(e0.t)}</div><div class="small">${e0.h} · ${esc(e0.p)}</div>`;
+ if(p0)$('#homePoll').innerHTML=`<div class="k">Enquete da semana</div><div class="big">${esc(p0.q)}</div><div class="small">${myVotes[p0.id??0]===undefined?'Toque para votar':'Você já votou. Veja o resultado'}</div>`;
  const mus=[['minhas','Minhas'],['radios','Rádios'],['artistas','Artistas'],['biblio','Biblioteca']];
  document.querySelectorAll('.view .subnav:not(#comNav)').forEach(s=>{const cur=s.closest('.view').id.slice(2);s.innerHTML=mus.map(([v,l])=>`<button class="chip${v===cur?' on':''}" data-v="${v}">${l}</button>`).join('')});
  $('#comNav').innerHTML='<button class="chip" data-jump="c-enquetes">Enquetes</button><button class="chip" data-jump="c-promo">Promoções</button>';
@@ -875,7 +860,7 @@ document.addEventListener('click',e=>{
  else if(d.play){const ids=d.q.split(',');playList(ids,ids.indexOf(d.play))}
  else if(d.fav){favs.has(d.fav)?favs.delete(d.fav):favs.add(d.fav);saveFav();renderAll();toast(favs.has(d.fav)?'Salva nas favoritas':'Removida das favoritas')}
  else if(d.more)more(d.more);
- else if(d.addpl){const p=pls[+d.addpl];if(!p.ids.includes(d.id))p.ids.push(d.id);close();renderAll();toast('Adicionada a “'+p.name+'”')}
+ else if(d.addpl){const p=pls[+d.addpl];if(!p.ids.includes(d.id))p.ids.push(d.id);savePls();close();renderAll();toast('Adicionada a “'+p.name+'”')}
  else if(d.report)report(d.report);
  else if(d.sendrep!==undefined){const t=byId(d.sendrep),m=document.querySelector('input[name=mot]:checked');if(sb&&t&&t.dbid)sb.from('denuncias').insert({faixa_id:t.dbid,motivo:m?m.nextElementSibling.textContent:''}).then(()=>{});close();toast('Denúncia enviada para análise')}
  else if(d.close!==undefined)close();
@@ -893,7 +878,7 @@ document.addEventListener('click',e=>{
  else if(d.jump){document.getElementById(d.jump).scrollIntoView({behavior:'smooth'})}
 });
 document.addEventListener('toggle',e=>{const i=e.target.dataset&&e.target.dataset.pl;if(i!==undefined&&pls[i])pls[i].open=e.target.open},true);
-$('#plAdd').onclick=()=>{const n=$('#plName').value.trim();if(!n)return toast('Dê um nome à playlist');pls.push({name:n,ids:[],open:true});$('#plName').value='';renderAll()};
+$('#plAdd').onclick=()=>{const n=$('#plName').value.trim();if(!n)return toast('Dê um nome à playlist');pls.push({name:n,ids:[],open:true});savePls();$('#plName').value='';renderAll()};
 $('#localIn').addEventListener('change',e=>{
  const fs=[...e.target.files];
  fs.forEach(f=>add({title:f.name.replace(/\.[^.]+$/,''),artist:'No seu aparelho',kind:'local',src:URL.createObjectURL(f)}));
