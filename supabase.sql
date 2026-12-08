@@ -118,9 +118,6 @@ on conflict (id) do nothing;
 create policy "enviar musica" on storage.objects for insert with check (bucket_id = 'musicas');
 create policy "ouvir audios" on storage.objects for select using (bucket_id in ('musicas','oncast'));
 
--- Conteúdo inicial de exemplo (apague ou edite à vontade)
-insert into enquetes (pergunta, opcoes) values
- ('Que tipo de música você mais ouve?', array['Sertanejo','Rock','Pop','Gospel','Rap']);
 
 -- ============================================================
 -- ADMINISTRADORES
@@ -176,3 +173,13 @@ create table if not exists ao_vivo (
 alter table ao_vivo enable row level security;
 create policy "ler ao vivo" on ao_vivo for select using (ativo);
 create policy "admin ao vivo" on ao_vivo for all using (is_admin()) with check (is_admin());
+
+-- ============================================================
+-- PERMISSÕES DA API (necessário quando o projeto não libera tabelas novas automaticamente)
+-- A segurança de verdade fica nas regras (RLS) acima.
+-- ============================================================
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;
+grant insert on faixas, denuncias, enquete_votos, pedidos_anuncio, sugestoes_evento to anon, authenticated;
+grant insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
