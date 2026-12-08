@@ -714,40 +714,64 @@ async function rbSearch(name){
  for(const h of ['de1','nl1','at1']){try{const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?${qs}`);if(r.ok)return await r.json()}catch(e){}}
  throw new Error('rede');
 }
+const STYLE_TAGS={'Sertanejo':['sertanejo raiz','modao','sertanejo'],'Rock nacional':['rock nacional','brazilian rock','rock brasil'],'MPB e outros':['mpb','musica popular brasileira'],'Internacional':['classic rock','classic hits','80s']};
+const SWEEP=['100%','tributo','fã clube','fa clube','fan club','sucessos','acustico','so as melhores','especial'];
+let sweep=null,styleCache={};
+const toStation=(x,label)=>{const id='a24'+x.stationuuid;if(!byId(id))add({id,title:x.name.trim(),artist:[label,x.state||x.country,(x.tags||'').split(',').slice(0,2).join(', ')].filter(Boolean).join(' · '),kind:'radio24',src:(x.url_resolved||x.url||'').replace(/^http:\/\//,'https://'),h:x.name.length});return id};
+const okUrl=x=>/^https?:\/\//.test(x.url_resolved||x.url||'');
+async function rbQuery(params){
+ const qs=new URLSearchParams({hidebroken:'true',order:'clickcount',reverse:'true',limit:'100',...params});
+ for(const h of ['de1','nl1','at1']){try{const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?${qs}`);if(r.ok)return await r.json()}catch(e){}}
+ throw new Error('rede');
+}
+async function getSweep(){
+ if(sweep)return sweep;const all=[];
+ for(const w of SWEEP){try{all.push(...await rbQuery({name:w,limit:'500'}))}catch(e){}}
+ return sweep=all;
+}
+/* busca profunda: nome da rádio, etiquetas (tags) e varredura de rádios "100%", "tributo", "fã clube"... */
 async function artistStations(vars){
  const seen=new Set(),out=[],keys=vars.map(norm);
+ const take=x=>{const nn=norm(x.name||''),u=x.url_resolved||x.url||'';if(!okUrl(x)||seen.has(x.stationuuid)||seen.has(nn))return;seen.add(x.stationuuid);seen.add(nn);out.push(x)};
+ const hits=t=>keys.some(k=>norm(t).includes(k));
  for(const v of vars){
-  const js=await rbSearch(v);
-  for(const x of js){
-   const u=x.url_resolved||'';const nn=norm(x.name||'');
-   if(!u.startsWith('https://')||seen.has(x.stationuuid)||seen.has(nn+'|'+u))continue;
-   if(!keys.some(k=>nn.includes(k.split(' ')[0])))continue;
-   seen.add(x.stationuuid);seen.add(nn+'|'+u);out.push(x);
-  }
+  try{(await rbQuery({name:v})).forEach(take)}catch(e){}
+  try{(await rbQuery({tag:v.toLowerCase()})).filter(x=>hits(x.tags||'')||hits(x.name||'')).forEach(take)}catch(e){}
  }
- return out.map(x=>{const id='a24'+x.stationuuid;if(!byId(id))add({id,title:x.name.trim(),artist:['Rádio 24h',x.country,(x.tags||'').split(',').slice(0,2).join(', ')].filter(Boolean).join(' · '),kind:'radio24',src:x.url_resolved,h:x.name.length});return id});
+ (await getSweep()).filter(x=>hits(x.name||'')||hits(x.tags||'')).forEach(take);
+ return out.map(x=>toStation(x,'Rádio 24h'));
 }
-function loadArtCache(){try{const c=JSON.parse(localStorage.getItem('onm-art24')||'null');if(c&&Date.now()-c.t<12*3600e3){for(const[k,v]of Object.entries(c.r))artRes[k]=v.map(x=>{const id='a24'+x.u;if(!byId(id))add({id,title:x.n,artist:x.a,kind:'radio24',src:x.s,h:x.n.length});return id});return true}}catch(e){}return false}
-function saveArtCache(){try{const r={};for(const[k,ids]of Object.entries(artRes))if(Array.isArray(ids))r[k]=ids.map(byId).filter(Boolean).map(t=>({u:t.id.slice(3),n:t.title,a:t.artist,s:t.src}));localStorage.setItem('onm-art24',JSON.stringify({t:Date.now(),r}))}catch(e){}}
+async function styleStations(cat){
+ if(styleCache[cat])return styleCache[cat];const seen=new Set(),out=[];
+ for(const t of STYLE_TAGS[cat]||[]){try{(await rbQuery({tag:t,countrycode:cat==='Internacional'?'':'BR',limit:'40'})).forEach(x=>{if(okUrl(x)&&!seen.has(x.stationuuid)&&out.length<15){seen.add(x.stationuuid);out.push(x)}})}catch(e){}}
+ return styleCache[cat]=out.map(x=>toStation(x,'No estilo'));
+}
+function loadArtCache(){try{const c=JSON.parse(localStorage.getItem('onm-art24v2')||'null');if(c&&Date.now()-c.t<12*3600e3){for(const[k,v]of Object.entries(c.r))artRes[k]=v.map(x=>{const id='a24'+x.u;if(!byId(id))add({id,title:x.n,artist:x.a,kind:'radio24',src:x.s,h:x.n.length});return id});return true}}catch(e){}return false}
+function saveArtCache(){try{const r={};for(const[k,ids]of Object.entries(artRes))if(Array.isArray(ids))r[k]=ids.map(byId).filter(Boolean).map(t=>({u:t.id.slice(3),n:t.title,a:t.artist,s:t.src}));localStorage.setItem('onm-art24v2',JSON.stringify({t:Date.now(),r}))}catch(e){}}
 async function scanArtists(){
  if(artBusy)return;artBusy=true;
  if(!loadArtCache()){
+  try{await getSweep()}catch(e){}
   let i=0;const work=async()=>{while(i<ARTISTAS.length){const a=ARTISTAS[i++];try{artRes[a[1]]=await artistStations(a[2])}catch(e){artRes[a[1]]='erro'}renderArt()}};
   await Promise.all([work(),work(),work()]);saveArtCache();
  }
  artBusy=false;renderArt();
 }
 function renderArt(){
- const done=Object.keys(artRes).length,list=ARTISTAS.filter(a=>artCat==='Todos'||a[0]===artCat);
+ const list=ARTISTAS.filter(a=>artCat==='Todos'||a[0]===artCat);
  $('#artCats').innerHTML=ART_CATS.map(c=>`<button class="chip${c===artCat?' on':''}" data-acat="${c}">${c}</button>`).join('');
- const vis=list.filter(a=>!Array.isArray(artRes[a[1]])||artRes[a[1]].length);
+ const score=a=>{const r=artRes[a[1]];return Array.isArray(r)?r.length:-1};
+ const vis=[...list].sort((a,b)=>score(b)-score(a));
  $('#artRadios').innerHTML=vis.map(a=>{const r=artRes[a[1]],k=ARTISTAS.indexOf(a);
-  const st=r===undefined?'procurando…':r==='erro'?'sem conexão':`${r.length} rádio${r.length>1?'s':''}`;
-  return `<button class="card acard${artSel===a[1]?' on':''}" data-art24="${k}">${cover(k+3).replace('</div>',`<span class="ini">${esc(ini(a[1]))}</span></div>`)}<b>${esc(a[1])}</b><span class="small">${st}</span></button>`}).join('')
-  +(done<ARTISTAS.length?'':(vis.length?'':'<div class="empty" style="flex:1">Nenhuma rádio de artista no ar agora.</div>'));
- if(artSel){const r=artRes[artSel];const ids=Array.isArray(r)?r:[];
+  const st=r===undefined?'procurando…':r==='erro'?'sem conexão':r.length?`${r.length} rádio${r.length>1?'s':''} 24h`:'rádios do estilo';
+  return `<button class="card acard${artSel===a[1]?' on':''}" data-art24="${k}">${cover(k+3).replace('</div>',`<span class="ini">${esc(ini(a[1]))}</span></div>`)}<b>${esc(a[1])}</b><span class="small">${st}</span></button>`}).join('');
+ if(artSel){
+  const r=artRes[artSel],ids=Array.isArray(r)?r:[],a=ARTISTAS.find(x=>x[1]===artSel),cat=a?a[0]:null,sty=cat&&styleCache[cat]||[];
+  if(cat&&!styleCache[cat])styleStations(cat).then(renderArt).catch(()=>{});
   $('#artPanel').innerHTML=`<div class="artpanel"><div class="hd"><b>${esc(artSel)}</b><button class="btn ghost" data-artclose style="min-height:38px;padding:4px 14px">Fechar</button></div>
-  <div class="list">${r===undefined?'<div class="empty">Procurando rádios…</div>':ids.length?ids.map(id=>row(byId(id),ids)).join(''):'<div class="empty">Nenhuma rádio encontrada para este artista agora.</div>'}</div></div>`;
+  <div class="small" style="margin:0 4px 6px">Rádios dedicadas</div>
+  <div class="list">${r===undefined?'<div class="empty">Procurando rádios…</div>':ids.length?ids.map(id=>row(byId(id),ids)).join(''):'<div class="empty">Nenhuma rádio só deste artista no ar agora.</div>'}</div>
+  ${cat?`<div class="small" style="margin:12px 4px 6px">Rádios no estilo (${esc(cat)}) que costumam tocar ${esc(artSel)}</div><div class="list">${sty.length?sty.map(id=>row(byId(id),sty)).join(''):'<div class="empty">Carregando…</div>'}</div>`:''}</div>`;
  }else $('#artPanel').innerHTML='';
 }
 async function searchArtist(){
