@@ -1,4 +1,13 @@
-# On Music — como colocar no ar
+# On Music
+
+- **App:** https://oncastoficial.github.io/
+- **Painel do administrador:** https://oncastoficial.github.io/admin.html
+- **Tutorial:** https://oncastoficial.github.io/tutorial.html
+- **Manual do administrador:** https://oncastoficial.github.io/ajuda-admin.html
+
+O site é publicado automaticamente pelo GitHub Pages a cada atualização neste repositório.
+
+# Como colocar no ar (histórico)
 
 O app é um site que pode ser instalado no celular (PWA). Ele não precisa de compilação: os arquivos desta pasta já são o app pronto.
 
